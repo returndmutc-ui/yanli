@@ -1,0 +1,11 @@
+{
+  "name": "yanli-paper-seed",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "研粒：面向科研碎片时间的论文卡片、主动回忆与个人笔记",
+  "scripts": {
+    "test": "node --test tests/core.test.mjs",
+    "build": "python3 build.py"
+  }
+}

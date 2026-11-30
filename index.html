@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16634e">
+  <meta name="description" content="研粒：在零散时间里发现论文、理解一个知识点，并通过主动回忆把它留下来。支持论文导入、复习和私人笔记。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>研粒 · 在间隙里，读懂一点</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script>try{const s=JSON.parse(localStorage.getItem('yanli.v1'));const t=s?.settings?.theme;document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch{}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header">
+    <a class="brand" href="#discover" aria-label="研粒，回到发现页"><span class="brand-mark" aria-hidden="true">研</span><span class="brand-name">研粒<span class="brand-en">PAPER SEED</span></span></a>
+    <div class="header-caption">把一点发现，留在脑海里。</div>
+    <div class="header-actions"><button class="button primary small" type="button" data-action="import"><span aria-hidden="true">＋</span><span>添加论文</span></button><button class="icon-button" type="button" data-action="settings" aria-label="设置与数据备份" id="settings-button"></button></div>
+  </header>
+  <div class="app-layout">
+    <aside class="left-sidebar" aria-label="导航与阅读提示"><div class="sidebar-eyebrow">YOUR RESEARCH, DAILY</div><nav id="desktop-nav" aria-label="主导航"></nav><div class="sidebar-bottom"><span class="mini-leaf" aria-hidden="true">✦</span><p>小小的间隙，<br>也可以长出新想法。</p><button type="button" class="text-button" data-action="settings">数据与使用说明</button></div></aside>
+    <main id="main"><div class="startup"><span class="loading-dot"></span><h1>正在打开你的研粒</h1><p>准备论文卡片与学习记录。</p></div></main>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="底部导航"></nav>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="storage-warning" id="storage-warning" role="alert" hidden></div>
+  <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-shell"><header class="dialog-header"><h2 id="modal-title"></h2><button type="button" class="icon-button" data-action="close-modal" aria-label="关闭窗口">×</button></header><div id="modal-body"></div></div></dialog>
+  <input id="restore-file" type="file" accept="application/json,.json" hidden>
+  <noscript><div class="no-script">研粒需要启用 JavaScript，才能使用论文卡片、笔记和复习功能。</div></noscript>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./pwa.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+dist/
+.openai/
+node_modules/
+*.log
+*.zip
+qa/
