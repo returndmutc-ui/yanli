@@ -148,6 +148,7 @@ test('backup merge preserves newer notes and schedule, and remaps records by DOI
 
 test('invalid or malicious backup is rejected atomically without changing memory/storage', () => {
   const { store, storage } = fixture();
+  store.toggleBookmark(seed.id); // Version 2 backups contain only personal or explicitly referenced papers.
   const before = store.exportBackup();
   const savedBefore = storage.getItem(STORAGE_KEY);
   const invalid = JSON.parse(before);
@@ -181,6 +182,7 @@ test('failed writes keep newest state exportable and expose a durable warning', 
 
 test('growth limit rejects oversized additions before mutating and leaves backup restorable', () => {
   const { store } = fixture();
+  store.markRead(seed.id);
   const sourceText = 'a'.repeat(160000);
   let rejected = false;
   for (let index = 0; index < 45; index += 1) {
@@ -284,4 +286,222 @@ test('DOI lookup gives useful network/404 errors and honors cancellation', async
     controller.abort();
     await assert.rejects(lookupDoi(seed.doi, { signal: controller.signal }), { name: 'AbortError' });
   } finally { globalThis.fetch = originalFetch; }
+});
+
+function catalogPapers(count, start = 0) {
+  return Array.from({ length: count }, (_, offset) => {
+    const index = start + offset;
+    return validatePaper({
+      ...seed, id: 'catalog-' + index, doi: '10.9999/catalog-' + index,
+      url: 'https://doi.org/10.9999/catalog-' + index,
+      title: '公共论文 ' + index, summary: '公开且有来源的内容 ' + index,
+      addedAt: '2026-12-01T00:00:00.000Z', publicationDate: '2025-06-12',
+      batchId: 'initial-500', catalogId: 'catalog-' + index, readingLevel: 'abstract-guide',
+    });
+  });
+}
+function catalogMeta(papers, updatedAt = '2026-12-01T00:00:00.000Z') {
+  return { schemaVersion: 1, total: papers.length, updatedAt };
+}
+function legacyState(papers) {
+  return { version: 1, papers, bookmarks: [], reviews: {}, notes: {}, history: [], settings: { theme: 'system', dailyGoal: 3, topics: [] } };
+}
+
+test('530 then 6500 public entries stay out of localStorage and unreferenced backups', () => {
+  const storage = memoryStorage();
+  const store = createStore([], { storage });
+  const first = catalogPapers(530);
+  const result = store.syncCatalog(first, catalogMeta(first));
+  assert.equal(result.total, 530);
+  assert.equal(result.added, 530);
+  assert.equal(store.getState().papers.length, 530);
+  assert.equal(store.getState().catalog.paperIds.length, 530);
+  assert.equal(store.getState().catalog.loaded, true);
+  const saved = JSON.parse(storage.getItem(STORAGE_KEY));
+  assert.deepEqual(saved.papers, []);
+  assert.deepEqual(saved.snapshots, []);
+  assert.equal(JSON.parse(store.exportBackup()).state.papers.length, 0);
+  const sizeBefore = storage.getItem(STORAGE_KEY).length;
+  const expanded = catalogPapers(6500);
+  store.syncCatalog(expanded, catalogMeta(expanded, '2026-12-02T00:00:00.000Z'));
+  store.updateSettings({ theme: 'dark' });
+  assert.equal(store.getState().catalog.total, 6500);
+  assert.equal(store.getState().papers.length, 6500);
+  assert.ok(storage.getItem(STORAGE_KEY).length < sizeBefore + 100);
+  assert.ok(storage.getItem(STORAGE_KEY).length < 1000);
+});
+
+test('public metadata stays intact and genuine publication dates are distinct from added dates', () => {
+  const papers = catalogPapers(1);
+  const store = createStore([], { storage: memoryStorage() });
+  store.syncCatalog(papers, catalogMeta(papers));
+  const paper = store.getState().papers[0];
+  assert.equal(paper.addedAt, '2026-12-01T00:00:00.000Z');
+  assert.equal(paper.publicationDate, '2025-06-12');
+  assert.equal(paper.batchId, 'initial-500');
+  assert.equal(paper.catalogId, 'catalog-0');
+  assert.equal(paper.readingLevel, 'abstract-guide');
+  assert.throws(() => validatePaper({ ...paper, publicationDate: '2025-02-30' }), /出版日期/);
+});
+
+test('repeated sync and publisher updates never overwrite personal edits, notes or schedule', () => {
+  const storage = memoryStorage();
+  const store = createStore([], { storage, now: () => new Date('2026-12-01T10:00:00Z') });
+  const papers = catalogPapers(530);
+  store.syncCatalog(papers, catalogMeta(papers));
+  const id = papers[0].id;
+  store.toggleBookmark(id);
+  store.saveNote(id, '必须保存的手机笔记');
+  store.gradeReview(id, 'good');
+  store.upsertPaper({ id, title: '我亲自修改的题名', method: '我补充的方法分析' });
+  const previous = store.getState().reviews[id];
+  const updated = papers.map(paper => ({ ...paper, summary: '出版社新摘要', updatedAt: '2027-01-01T00:00:00Z' }));
+  for (let attempt = 0; attempt < 3; attempt += 1) store.syncCatalog(updated, catalogMeta(updated, '2027-01-01T00:00:00Z'));
+  const view = store.getState();
+  const edited = view.papers.find(paper => paper.id === id);
+  assert.equal(edited.title, '我亲自修改的题名');
+  assert.equal(edited.method, '我补充的方法分析');
+  assert.equal(view.notes[id].text, '必须保存的手机笔记');
+  assert.deepEqual(view.reviews[id], previous);
+  assert.ok(view.bookmarks.includes(id));
+  assert.ok(view.catalog.paperIds.includes(id));
+  assert.equal(JSON.parse(storage.getItem(STORAGE_KEY)).papers.length, 1);
+  const reloaded = createStore([], { storage });
+  reloaded.syncCatalog(updated, catalogMeta(updated));
+  assert.equal(reloaded.getState().papers.find(paper => paper.id === id).title, '我亲自修改的题名');
+});
+
+test('500-paper v1 migration only drops verified duplicate public copies and retains every personal change', () => {
+  const original = catalogPapers(500).map(paper => {
+    const old = { ...paper };
+    delete old.addedAt; delete old.publicationDate; delete old.batchId; delete old.catalogId; delete old.readingLevel;
+    return old;
+  });
+  original[3].title = '旧版里我修改过的标题';
+  original[4].recall = [{ question: '我添加的问题', answer: '我自己的答案', checkpoints: [] }];
+  original[5].url = 'https://example.org/my-source';
+  const legacy = legacyState(original);
+  legacy.notes[original[0].id] = { text: '迁移前手机笔记', updatedAt: '2026-11-30T00:00:00Z' };
+  legacy.bookmarks = [original[1].id];
+  legacy.reviews[original[2].id] = {
+    dueAt: '2026-12-10T00:00:00Z', intervalDays: 7, repetitions: 3, lapses: 0,
+    lastReviewedAt: '2026-12-03T00:00:00Z', lastRating: 'good', updatedAt: '2026-12-03T00:00:00Z',
+  };
+  const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify(legacy) });
+  const store = createStore([], { storage });
+  assert.equal(store.storageError, null);
+  assert.equal(store.getState().papers.length, 500);
+  assert.equal(JSON.parse(storage.getItem(STORAGE_KEY)).papers.length, 500);
+  const next = catalogPapers(530);
+  store.syncCatalog(next, catalogMeta(next));
+  assert.equal(store.getState().papers.length, 530);
+  assert.equal(store.getState().notes[original[0].id].text, '迁移前手机笔记');
+  assert.deepEqual(store.getState().bookmarks, legacy.bookmarks);
+  assert.equal(store.getState().reviews[original[2].id].dueAt, '2026-12-10T00:00:00.000Z');
+  for (const index of [3, 4, 5]) {
+    const restored = store.getState().papers.find(paper => paper.id === original[index].id);
+    assert.equal(restored.title, original[index].title);
+    assert.deepEqual(restored.recall, original[index].recall);
+    assert.equal(restored.url, original[index].url);
+  }
+  const persisted = JSON.parse(storage.getItem(STORAGE_KEY));
+  assert.equal(persisted.version, 2);
+  assert.equal(persisted.papers.length, 3);
+  assert.equal(persisted.snapshots.length, 3);
+  const again = createStore([], { storage });
+  again.syncCatalog(next, catalogMeta(next));
+  assert.equal(again.getState().notes[original[0].id].text, '迁移前手机笔记');
+  assert.equal(again.getState().papers.length, 530);
+});
+
+test('new catalogue IDs resolve to existing legacy IDs by DOI across reload', () => {
+  const oldPaper = validatePaper({ ...seed, id: 'old-phone-id' });
+  const legacy = legacyState([oldPaper]);
+  legacy.notes[oldPaper.id] = { text: '原编号下的笔记', updatedAt: '2026-11-30T00:00:00Z' };
+  const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify(legacy) });
+  const store = createStore([], { storage });
+  const remote = [{ ...oldPaper, id: 'new-catalog-id', catalogId: 'new-catalog-id', addedAt: '2026-12-01T00:00:00Z' }];
+  store.syncCatalog(remote, catalogMeta(remote));
+  assert.equal(store.getState().papers[0].id, oldPaper.id);
+  assert.equal(store.getState().notes[oldPaper.id].text, '原编号下的笔记');
+  const reloaded = createStore([], { storage });
+  reloaded.syncCatalog(remote, catalogMeta(remote));
+  assert.equal(reloaded.getState().papers[0].id, oldPaper.id);
+  assert.deepEqual(reloaded.getState().catalog.paperIds, [oldPaper.id]);
+});
+
+test('backup includes only private papers and referenced snapshots, and restores them without a network catalogue', () => {
+  const papers = catalogPapers(530);
+  const store = createStore([], { storage: memoryStorage() });
+  store.syncCatalog(papers, catalogMeta(papers));
+  store.saveNote(papers[0].id, '重要笔记');
+  store.toggleBookmark(papers[1].id);
+  store.addReview(papers[2].id);
+  store.markRead(papers[3].id);
+  store.upsertPaper({ ...papers[4], title: '我的个人编辑' });
+  store.upsertPaper({ id: 'my-private-import', title: '私人导入', sourceText: '私人的完整材料', sourceLevel: 'user' });
+  const backup = JSON.parse(store.exportBackup());
+  assert.equal(backup.version, 2);
+  assert.equal(backup.state.papers.length, 6);
+  assert.equal(backup.privatePaperIds.length, 2);
+  const restored = createStore([], { storage: memoryStorage() });
+  restored.importBackup(JSON.stringify(backup));
+  assert.equal(restored.getState().papers.length, 6);
+  assert.equal(restored.getState().notes[papers[0].id].text, '重要笔记');
+  assert.ok(restored.dueReviews().some(paper => paper.id === papers[2].id));
+  restored.syncCatalog(papers, catalogMeta(papers));
+  assert.equal(restored.getState().papers.length, 531);
+  assert.equal(restored.getState().papers.find(paper => paper.id === papers[4].id).title, '我的个人编辑');
+  assert.equal(restored.getState().papers.find(paper => paper.id === 'my-private-import').sourceText, '私人的完整材料');
+});
+
+test('public catalogue can exceed the local material byte ceiling without using personal capacity', () => {
+  const papers = catalogPapers(530).map(paper => ({ ...paper, sourceText: 'a'.repeat(16000) }));
+  const storage = memoryStorage();
+  const store = createStore([], { storage });
+  store.syncCatalog(papers, catalogMeta(papers));
+  assert.equal(store.getState().papers.length, 530);
+  assert.ok(JSON.stringify(papers).length > 8 * 1024 * 1024);
+  assert.ok(storage.getItem(STORAGE_KEY).length < 1000);
+  store.saveNote(papers[0].id, '仍能保存个人笔记');
+  assert.ok(storage.getItem(STORAGE_KEY).length < 15000);
+  assert.equal(store.storageError, null);
+  assert.equal(store.getState().notes[papers[0].id].text, '仍能保存个人笔记');
+});
+
+test('failed or malformed catalogue update is atomic and leaves stored personal work untouched', () => {
+  const papers = catalogPapers(2), storage = memoryStorage();
+  const store = createStore([], { storage });
+  store.syncCatalog(papers, catalogMeta(papers));
+  store.saveNote(papers[0].id, '不能丢');
+  const previous = store.getState(), stored = storage.getItem(STORAGE_KEY);
+  assert.throws(() => store.syncCatalog(papers, { ...catalogMeta(papers), total: 3 }), /不一致/);
+  assert.throws(() => store.syncCatalog([papers[0], papers[0]], catalogMeta(papers)), /重复/);
+  assert.throws(() => store.syncCatalog([{ ...papers[0], url: 'javascript:alert(1)' }], { total: 1 }), /http/);
+  assert.deepEqual(store.getState(), previous);
+  assert.equal(storage.getItem(STORAGE_KEY), stored);
+});
+
+test('public records removed by a later catalogue remain available when a personal record references them', () => {
+  const papers = catalogPapers(3);
+  const store = createStore([], { storage: memoryStorage() });
+  store.syncCatalog(papers, catalogMeta(papers));
+  store.saveNote(papers[0].id, '被移出目录后仍需保留');
+  store.syncCatalog(papers.slice(1), catalogMeta(papers.slice(1)));
+  assert.equal(store.getState().catalog.total, 2);
+  assert.equal(store.getState().papers.length, 3);
+  assert.equal(store.getState().notes[papers[0].id].text, '被移出目录后仍需保留');
+  assert.ok(JSON.parse(store.exportBackup()).state.papers.some(paper => paper.id === papers[0].id));
+});
+
+test('private imports may exceed the former 500-paper limit while remaining separate from public entries', () => {
+  const store = createStore([], { storage: memoryStorage() });
+  const privatePapers = catalogPapers(530).map(paper => ({ ...paper, isSeed: false, sourceLevel: 'user' }));
+  store.importBackup(JSON.stringify({
+    format: 'yanli-backup', version: 1, exportedAt: '2026-12-01T00:00:00Z',
+    state: legacyState(privatePapers),
+  }));
+  assert.equal(store.getState().papers.length, 530);
+  assert.equal(store.getState().catalog.total, 0);
+  assert.equal(JSON.parse(store.exportBackup()).privatePaperIds.length, 530);
 });

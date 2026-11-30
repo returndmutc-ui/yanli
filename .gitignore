@@ -4,3 +4,8 @@ node_modules/
 *.log
 *.zip
 qa/
+data/*
+!data/catalog.json
+!data/updates.json
+*.tmp
+__pycache__/

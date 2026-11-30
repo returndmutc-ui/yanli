@@ -12,4 +12,8 @@ for name in public:
         raise SystemExit(f'Missing required public asset: {name}')
     shutil.copy2(source, target / name)
 shutil.copytree(root / 'assets', target / 'assets', dirs_exist_ok=True)
+data_target = target / 'data'
+data_target.mkdir(exist_ok=True)
+for name in ['catalog.json', 'updates.json']:
+    shutil.copy2(root / 'data' / name, data_target / name)
 print(f'Prepared {len(public)} app files and assets in {target}')

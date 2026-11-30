@@ -2,7 +2,8 @@
 export const STORAGE_KEY = 'yanli.v1';
 
 const LIMITS = Object.freeze({
-  papers: 500, backupBytes: 8 * 1024 * 1024, sourceText: 160000,
+  papers: 40000, privatePapers: 2000, catalogPapers: 20000, snapshots: 12000,
+  backupBytes: 8 * 1024 * 1024, sourceText: 160000,
   growingStateBytes: 6 * 1024 * 1024,
   field: 12000, note: 60000, history: 3000, evidence: 20, recall: 20,
 });
@@ -24,7 +25,7 @@ function assertSafeTree(value, depth = 0) {
   if (depth > 18) fail('数据嵌套过深，无法导入。');
   if (!value || typeof value !== 'object') return;
   if (Array.isArray(value)) {
-    if (value.length > 6000) fail('数据项目过多，请分批导入。');
+    if (value.length > LIMITS.papers) fail('数据项目过多，请分批导入。');
     for (const entry of value) assertSafeTree(entry, depth + 1);
   } else {
     object(value);
@@ -88,6 +89,17 @@ function topics(value = []) {
 }
 function excerpt(text, length = 500) {
   return text.length > length ? text.slice(0, length).trimEnd() + '…' : text;
+}
+function publicationDate(value) {
+  value = string(value, '出版日期', 40);
+  if (!value) return '';
+  if (/^\d{4}-\d{2}-\d{2}T/.test(value)) return iso(value, '出版日期');
+  const match = value.match(/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/);
+  if (!match) fail('出版日期须为 YYYY、YYYY-MM、YYYY-MM-DD 或带时区的 ISO 时间。');
+  const year = Number(match[1]), month = Number(match[2] || 1), day = Number(match[3] || 1);
+  if (year < 1500 || year > 2300 || month < 1 || month > 12 ||
+      day < 1 || day > new Date(Date.UTC(year, month, 0)).getUTCDate()) fail('出版日期无效。');
+  return value;
 }
 function checkGrowthSize(nextState) {
   if (new TextEncoder().encode(JSON.stringify(nextState)).length > LIMITS.growingStateBytes) {
@@ -178,6 +190,15 @@ export function validatePaper(raw) {
     updatedAt: iso(raw.updatedAt || raw.createdAt || nowISO(), '更新时间'),
   };
   if (raw.archivedAt) result.archivedAt = iso(raw.archivedAt, '归档时间');
+  if (raw.addedAt) result.addedAt = iso(raw.addedAt, '入库时间');
+  if (raw.publicationDate) result.publicationDate = publicationDate(raw.publicationDate);
+  if (raw.batchId) result.batchId = string(raw.batchId, '入库批次', 200);
+  if (raw.catalogId) result.catalogId = string(raw.catalogId, '目录编号', 200);
+  if (raw.language) result.language = string(raw.language, '语言', 80);
+  if (raw.readingLevel) {
+    if (!['abstract-guide', 'metadata', 'curated'].includes(raw.readingLevel)) fail('解读类型不正确。');
+    result.readingLevel = raw.readingLevel;
+  }
   return result;
 }
 
@@ -304,7 +325,7 @@ function validateState(raw) {
   object(raw, '备份内容');
   assertSafeTree(raw);
   if (raw.version !== 1) fail('此备份版本暂不支持。');
-  if (!Array.isArray(raw.papers) || raw.papers.length > LIMITS.papers) fail('备份最多允许 500 篇论文。');
+  if (!Array.isArray(raw.papers) || raw.papers.length > LIMITS.papers) fail('论文记录过多，无法处理。');
   const papers = raw.papers.map(validatePaper);
   const ids = new Set();
   const dois = new Set();
@@ -354,6 +375,140 @@ function nextLocalMorning(date, days) {
   return due;
 }
 
+function personalState() {
+  return {
+    version: 2, papers: [], snapshots: [], bookmarks: [], reviews: {}, notes: {},
+    history: [], settings: settings(), aliases: {}, legacyPaperIds: [],
+  };
+}
+function referencedIDs(state) {
+  return new Set([
+    ...state.bookmarks, ...Object.keys(state.reviews), ...Object.keys(state.notes),
+    ...state.history.map(entry => entry.paperId),
+  ]);
+}
+function aliasMap(raw = {}) {
+  object(raw, '论文编号映射');
+  if (Object.keys(raw).length > LIMITS.papers) fail('论文编号映射过多。');
+  const result = {};
+  for (const [from, to] of Object.entries(raw)) result[safeID(from)] = safeID(to);
+  return result;
+}
+function validatePersonal(raw) {
+  object(raw, '个人数据'); assertSafeTree(raw);
+  if (raw.version !== 2) fail('个人数据版本不正确。');
+  if (!Array.isArray(raw.papers) || raw.papers.length > LIMITS.privatePapers) {
+    fail('个人导入与编辑最多允许 2000 篇；公共目录不占用此额度。');
+  }
+  const snapshots = raw.snapshots || [];
+  if (!Array.isArray(snapshots) || snapshots.length > LIMITS.snapshots) fail('引用快照过多。');
+  const combined = validateState({ ...raw, version: 1, papers: [...raw.papers, ...snapshots] });
+  const privateIDs = new Set(raw.papers.map(paper => paper.id));
+  const legacyIDs = raw.legacyPaperIds || [];
+  if (!Array.isArray(legacyIDs) || legacyIDs.some(id => !privateIDs.has(safeID(id)))) {
+    fail('旧版论文记录映射不正确。');
+  }
+  return {
+    ...combined, version: 2,
+    papers: combined.papers.filter(paper => privateIDs.has(paper.id)),
+    snapshots: combined.papers.filter(paper => !privateIDs.has(paper.id)),
+    aliases: aliasMap(raw.aliases),
+    legacyPaperIds: [...new Set(legacyIDs)],
+  };
+}
+function personalFromLegacy(raw) {
+  const old = validateState(raw);
+  if (old.papers.length > LIMITS.privatePapers) fail('旧版私人论文超过可迁移数量，请分批恢复。');
+  return { ...old, version: 2, snapshots: [], aliases: {}, legacyPaperIds: old.papers.map(paper => paper.id) };
+}
+function identityIndex(papers) {
+  const byID = new Map(), byDOI = new Map();
+  for (const paper of papers) {
+    if (!byID.has(paper.id)) byID.set(paper.id, paper);
+    if (paper.doi && !byDOI.has(paper.doi)) byDOI.set(paper.doi, paper);
+  }
+  return { byID, byDOI };
+}
+function samePaperContent(a, b) {
+  const ignored = new Set([
+    'id', 'createdAt', 'updatedAt', 'isSeed', 'addedAt', 'publicationDate', 'batchId',
+    'catalogId', 'readingLevel', 'language',
+  ]);
+  const relevant = paper => Object.fromEntries(Object.keys(paper).filter(key => !ignored.has(key))
+    .sort().map(key => [key, paper[key]]));
+  return JSON.stringify(relevant(a)) === JSON.stringify(relevant(b));
+}
+function snapshotPaper(paper) {
+  // The complete private edits remain in papers. Only public source text is shortened here.
+  return { ...copy(paper), sourceText: excerpt(paper.sourceText || '', 4000) };
+}
+function pruneSnapshots(state) {
+  const refs = referencedIDs(state);
+  const privateIDs = new Set(state.papers.map(paper => paper.id));
+  state.snapshots = state.snapshots.filter(paper => refs.has(paper.id) && !privateIDs.has(paper.id));
+}
+function reconcileLegacy(state, catalog) {
+  const legacy = new Set(state.legacyPaperIds);
+  const refs = referencedIDs(state);
+  const remaining = [];
+  for (const paper of state.papers) {
+    const current = catalog.get(paper.id);
+    if (legacy.has(paper.id) && current && samePaperContent(paper, current)) {
+      if (refs.has(paper.id) && !state.snapshots.some(item => item.id === paper.id)) {
+        state.snapshots.push(snapshotPaper(paper));
+      }
+      legacy.delete(paper.id);
+    } else {
+      remaining.push(paper);
+    }
+  }
+  state.papers = remaining;
+  state.legacyPaperIds = [...legacy];
+  pruneSnapshots(state);
+}
+function canonicalCatalog(rawPapers, seeds, previous, personal) {
+  const identities = identityIndex([
+    ...personal.papers, ...personal.snapshots, ...previous.values(), ...seeds,
+  ]);
+  const aliases = { ...personal.aliases };
+  const result = new Map(), dois = new Map();
+  const add = paper => {
+    const alias = aliases[paper.id];
+    const byID = identities.byID.get(alias || paper.id);
+    if (byID && byID.doi && paper.doi && byID.doi !== paper.doi) {
+      fail('目录论文编号对应不同 DOI，已停止同步，个人记录未修改。');
+    }
+    const found = byID || (paper.doi && identities.byDOI.get(paper.doi));
+    const id = found ? found.id : alias || paper.id;
+    if (id !== paper.id) aliases[paper.id] = id;
+    const canonical = { ...paper, id };
+    const duplicate = result.get(id);
+    if (duplicate && duplicate.doi && canonical.doi && duplicate.doi !== canonical.doi) {
+      fail('目录包含冲突的论文编号。');
+    }
+    if (canonical.doi && dois.has(canonical.doi) && dois.get(canonical.doi) !== id) {
+      fail('目录包含重复 DOI。');
+    }
+    result.set(id, canonical);
+    if (canonical.doi) dois.set(canonical.doi, id);
+    identities.byID.set(id, canonical);
+    if (canonical.doi) identities.byDOI.set(canonical.doi, canonical);
+  };
+  seeds.forEach(add);
+  rawPapers.forEach(add);
+  return { catalog: result, aliases };
+}
+function validatedCatalogPapers(raw) {
+  if (!Array.isArray(raw) || raw.length > LIMITS.catalogPapers) fail('公共目录最多支持 20000 篇。');
+  const validated = raw.map(validatePaper);
+  const ids = new Set(), dois = new Set();
+  for (const paper of validated) {
+    if (ids.has(paper.id) || paper.doi && dois.has(paper.doi)) fail('公共目录存在重复编号或 DOI。');
+    ids.add(paper.id); if (paper.doi) dois.add(paper.doi);
+  }
+  return validated;
+}
+
 export function createStore(seedPapers = [], options = {}) {
   const clock = typeof options.now === 'function' ? options.now : () => new Date();
   const currentDate = () => {
@@ -361,11 +516,13 @@ export function createStore(seedPapers = [], options = {}) {
     if (!Number.isFinite(date.getTime())) fail('当前时间无效，暂时无法保存记录。');
     return date;
   };
-  let storage = null;
-  let storageError = null;
-  let protectUnreadable = false;
-  let state = freshState(seedPapers);
+  const seeds = validatedCatalogPapers(seedPapers);
+  let state = personalState();
+  let storage = null, storageError = null, protectUnreadable = false;
   const listeners = new Set();
+  let catalog = new Map(seeds.map(paper => [paper.id, paper]));
+  let catalogMeta = { schemaVersion: 1, loaded: false, total: catalog.size, updatedAt: null, added: 0, updated: 0 };
+
   try {
     storage = own(options, 'storage') ? options.storage : globalThis.localStorage;
     if (!storage || typeof storage.getItem !== 'function' || typeof storage.setItem !== 'function') {
@@ -374,124 +531,180 @@ export function createStore(seedPapers = [], options = {}) {
     const serialized = storage.getItem(STORAGE_KEY);
     if (serialized) {
       if (new TextEncoder().encode(serialized).length > LIMITS.backupBytes) throw new Error('large');
-      const restored = validateState(JSON.parse(serialized));
-      for (const seed of state.papers) {
-        if (!restored.papers.some(paper => paper.id === seed.id || seed.doi && paper.doi === seed.doi)) {
-          if (restored.papers.length < LIMITS.papers) restored.papers.push(seed);
-        }
-      }
-      state = restored;
+      const parsed = JSON.parse(serialized);
+      state = parsed.version === 1 ? personalFromLegacy(parsed) : validatePersonal(parsed);
     }
   } catch {
     protectUnreadable = storage !== null;
     storageError = '当前无法读取本地存储，操作暂存在本次页面。请导出备份，避免关闭页面后丢失。';
   }
-  const notify = () => {
+  const initial = canonicalCatalog([], seeds, new Map(), state);
+  catalog = initial.catalog;
+  state.aliases = initial.aliases;
+  reconcileLegacy(state, catalog);
+
+  function mergedPapers(personal = state, publicPapers = catalog) {
+    const merged = new Map();
+    // Private imports and edits retain precedence even if the publisher updates a public entry later.
+    personal.papers.forEach(paper => merged.set(paper.id, paper));
+    publicPapers.forEach(paper => { if (!merged.has(paper.id)) merged.set(paper.id, paper); });
+    personal.snapshots.forEach(paper => { if (!merged.has(paper.id)) merged.set(paper.id, paper); });
+    return [...merged.values()];
+  }
+  function view() {
+    return {
+      version: 1, papers: mergedPapers(), bookmarks: state.bookmarks, reviews: state.reviews,
+      notes: state.notes, history: state.history, settings: state.settings,
+      catalog: { ...catalogMeta, total: catalog.size, paperIds: [...catalog.keys()] },
+    };
+  }
+  function notify() {
+    if (!listeners.size) return;
     for (const listener of listeners) {
-      try { listener(copy(state), storageError); } catch { /* A view must not prevent other views saving. */ }
+      try { listener(copy(view()), storageError); } catch { /* Saving is independent of view callbacks. */ }
     }
-  };
-  const persist = (allowReplacingUnreadable = false) => {
-    if (protectUnreadable && !allowReplacingUnreadable) {
-      notify(); return;
-    }
+  }
+  function persist(allowReplacingUnreadable = false) {
+    if (protectUnreadable && !allowReplacingUnreadable) { notify(); return; }
     try {
       if (!storage) throw new Error('unavailable');
       storage.setItem(STORAGE_KEY, JSON.stringify(state));
-      storageError = null;
-      protectUnreadable = false;
+      storageError = null; protectUnreadable = false;
     } catch {
       storageError = '本次修改尚未保存到浏览器，可能是存储空间不足或权限受限。请立即导出备份。';
     }
     notify();
-  };
-  const requirePaper = id => {
+  }
+  function commit(next, allowReplacingUnreadable = false) {
+    pruneSnapshots(next);
+    if (next.papers.length > LIMITS.privatePapers) {
+      fail('个人导入与编辑最多允许 2000 篇；公共目录不占用此额度。');
+    }
+    checkGrowthSize(next);
+    state = next;
+    persist(allowReplacingUnreadable);
+  }
+  function requirePaper(id) {
     safeID(id);
-    const paper = state.papers.find(entry => entry.id === id);
+    const canonical = state.aliases[id] || id;
+    const paper = state.papers.find(entry => entry.id === canonical) || catalog.get(canonical) ||
+      state.snapshots.find(entry => entry.id === canonical);
     if (!paper) fail('没有找到这篇论文。');
     return paper;
-  };
-  const log = (paperId, action, at = currentDate().toISOString()) => {
-    state.history.push({ paperId, action, at });
-    if (state.history.length > LIMITS.history) state.history.splice(0, state.history.length - LIMITS.history);
-  };
-  const requireRecall = paper => {
+  }
+  function addReference(next, paper) {
+    if (next.papers.some(item => item.id === paper.id)) return;
+    const snapshot = snapshotPaper(paper);
+    const index = next.snapshots.findIndex(item => item.id === paper.id);
+    if (index < 0) next.snapshots.push(snapshot);
+    else next.snapshots[index] = snapshot;
+  }
+  function log(next, paperId, action, at) {
+    next.history.push({ paperId, action, at });
+    if (next.history.length > LIMITS.history) next.history.splice(0, next.history.length - LIMITS.history);
+  }
+  function requireRecall(paper) {
     if (!paper.recall.length) fail('请先在学习卡中补充回忆问题和参考答案，再加入复习。');
-  };
+  }
   persist();
 
   return {
     get storageError() { return storageError; },
-    getState() { return copy(state); },
+    getState() { return copy(view()); },
     subscribe(listener) {
       if (typeof listener !== 'function') fail('订阅函数无效。');
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    syncCatalog(papers, meta = {}) {
+      object(meta, '目录信息'); assertSafeTree(meta);
+      if (meta.schemaVersion !== undefined && meta.schemaVersion !== 1) fail('公共目录版本暂不支持。');
+      const validated = validatedCatalogPapers(papers);
+      const declaredTotal = meta.total === undefined ? validated.length
+        : integer(meta.total, '目录总量', LIMITS.catalogPapers);
+      if (declaredTotal !== validated.length) fail('目录总量与实际条目不一致，请稍后重试。');
+      const updatedAt = iso(meta.updatedAt || currentDate().toISOString(), '目录更新时间');
+      const next = copy(state);
+      const prepared = canonicalCatalog(validated, seeds, catalog, next);
+      next.aliases = prepared.aliases;
+      reconcileLegacy(next, prepared.catalog);
+      let added = 0, updated = 0;
+      for (const [id, paper] of prepared.catalog) {
+        if (!catalog.has(id)) added += 1;
+        else if (!samePaperContent(catalog.get(id), paper)) updated += 1;
+      }
+      // No full public catalogue is written. Only legacy de-duplication, aliases and reference snapshots may change.
+      catalog = prepared.catalog;
+      catalogMeta = { schemaVersion: 1, loaded: true, total: catalog.size, updatedAt, added, updated };
+      state = next;
+      persist();
+      return { added, updated, total: catalog.size, updatedAt, available: mergedPapers().length };
+    },
     upsertPaper(raw) {
       object(raw, '论文'); assertSafeTree(raw);
+      const all = mergedPapers();
       const incomingDoi = normalizeDoi(raw.doi || '');
-      const existing = state.papers.find(paper => incomingDoi && paper.doi === incomingDoi) ||
-        state.papers.find(paper => raw.id && paper.id === raw.id);
+      const existing = all.find(paper => incomingDoi && paper.doi === incomingDoi) ||
+        all.find(paper => raw.id && paper.id === (state.aliases[raw.id] || raw.id));
       const at = currentDate().toISOString();
       const validated = validatePaper({
-        ...(existing || {}), ...raw,
-        id: existing ? existing.id : raw.id || makeID(),
+        ...(existing || {}), ...raw, id: existing ? existing.id : raw.id || makeID(),
         createdAt: existing ? existing.createdAt : raw.createdAt || at, updatedAt: at,
       });
-      if (!existing && state.papers.length >= LIMITS.papers) fail('当前最多保存 500 篇论文，请先导出整理。');
-      if (state.papers.some(paper => paper.id !== validated.id && validated.doi && paper.doi === validated.doi)) {
+      if (all.some(paper => paper.id !== validated.id && validated.doi && paper.doi === validated.doi)) {
         fail('已存在相同 DOI 的论文，请编辑已有卡片。');
       }
-      const nextPapers = existing
-        ? state.papers.map(paper => paper.id === existing.id ? validated : paper)
-        : [validated, ...state.papers];
-      checkGrowthSize({ ...state, papers: nextPapers });
-      state.papers = nextPapers;
-      persist();
+      const next = copy(state);
+      const previous = next.papers.findIndex(paper => paper.id === validated.id);
+      if (previous < 0) next.papers.unshift(validated);
+      else next.papers[previous] = validated;
+      next.legacyPaperIds = next.legacyPaperIds.filter(id => id !== validated.id);
+      next.snapshots = next.snapshots.filter(paper => paper.id !== validated.id);
+      commit(next);
       return copy(validated);
     },
     removePaper(id) {
       const paper = requirePaper(id);
-      paper.archivedAt = currentDate().toISOString();
-      paper.updatedAt = paper.archivedAt;
-      persist();
+      return this.upsertPaper({ ...paper, archivedAt: currentDate().toISOString() });
     },
     restorePaper(id) {
-      const paper = requirePaper(id);
+      const paper = copy(requirePaper(id));
       delete paper.archivedAt;
-      paper.updatedAt = currentDate().toISOString();
-      persist();
+      // Explicitly pass the empty value so an older overlay cannot reinsert archivedAt.
+      return this.upsertPaper({ ...paper, archivedAt: '' });
     },
     toggleBookmark(id) {
-      requirePaper(id);
-      const present = state.bookmarks.includes(id);
-      state.bookmarks = present ? state.bookmarks.filter(item => item !== id) : [...state.bookmarks, id];
-      persist();
+      const paper = requirePaper(id); id = paper.id;
+      const next = copy(state);
+      const present = next.bookmarks.includes(id);
+      next.bookmarks = present ? next.bookmarks.filter(item => item !== id) : [...next.bookmarks, id];
+      if (!present) addReference(next, paper);
+      commit(next);
       return !present;
     },
     addReview(id) {
-      const paper = requirePaper(id); requireRecall(paper);
+      const paper = requirePaper(id); id = paper.id; requireRecall(paper);
       if (own(state.reviews, id)) return copy(state.reviews[id]);
-      const at = currentDate().toISOString();
-      state.reviews[id] = {
+      const next = copy(state), at = currentDate().toISOString();
+      const record = {
         dueAt: at, intervalDays: 0, repetitions: 0, lapses: 0,
         lastReviewedAt: null, lastRating: null, updatedAt: at,
       };
-      persist();
-      return copy(state.reviews[id]);
+      next.reviews[id] = record;
+      addReference(next, paper);
+      commit(next);
+      return copy(record);
     },
     removeReview(id) {
-      requirePaper(id);
-      delete state.reviews[id];
-      persist();
+      id = requirePaper(id).id;
+      const next = copy(state);
+      delete next.reviews[id];
+      commit(next);
     },
     gradeReview(id, rating) {
-      const paper = requirePaper(id); requireRecall(paper);
+      const paper = requirePaper(id); id = paper.id; requireRecall(paper);
       if (!RATINGS.has(rating)) fail('请选择“没想起”“有印象”或“能解释”。');
-      const previous = state.reviews[id] || {
-        intervalDays: 0, repetitions: 0, lapses: 0,
-      };
+      const previous = state.reviews[id] || { intervalDays: 0, repetitions: 0, lapses: 0 };
       const date = currentDate();
       const intervalDays = rating === 'again' ? 0 : rating === 'hard' ? 1
         : previous.intervalDays < 1 ? 1 : previous.intervalDays < 3 ? 3
@@ -499,53 +712,66 @@ export function createStore(seedPapers = [], options = {}) {
       const due = rating === 'again' ? new Date(date.getTime() + 10 * 60 * 1000)
         : nextLocalMorning(date, intervalDays);
       const record = {
-        dueAt: due.toISOString(), intervalDays,
-        repetitions: previous.repetitions + 1,
+        dueAt: due.toISOString(), intervalDays, repetitions: previous.repetitions + 1,
         lapses: previous.lapses + (rating === 'again' ? 1 : 0),
         lastReviewedAt: date.toISOString(), lastRating: rating, updatedAt: date.toISOString(),
       };
-      state.reviews[id] = record;
-      log(id, 'review-' + rating, date.toISOString());
-      persist();
+      const next = copy(state);
+      next.reviews[id] = record;
+      log(next, id, 'review-' + rating, date.toISOString());
+      addReference(next, paper);
+      commit(next);
       return copy(record);
     },
     saveNote(id, text) {
-      requirePaper(id);
+      const paper = requirePaper(id); id = paper.id;
       text = string(text, '笔记', LIMITS.note);
       if (state.notes[id] && state.notes[id].text === text) return copy(state.notes[id]);
       const note = { text, updatedAt: currentDate().toISOString() };
-      const nextNotes = { ...state.notes, [id]: note };
-      checkGrowthSize({ ...state, notes: nextNotes });
-      state.notes = nextNotes;
-      persist();
+      const next = copy(state);
+      next.notes[id] = note;
+      addReference(next, paper);
+      commit(next);
       return copy(note);
     },
     markRead(id) {
-      requirePaper(id);
+      const paper = requirePaper(id); id = paper.id;
       const at = currentDate();
       const today = date => date.getFullYear() + '-' + date.getMonth() + '-' + date.getDate();
       const previous = [...state.history].reverse().find(item => item.paperId === id && item.action === 'read');
       if (!previous || today(new Date(previous.at)) !== today(at)) {
-        log(id, 'read', at.toISOString()); persist();
+        const next = copy(state);
+        log(next, id, 'read', at.toISOString());
+        addReference(next, paper);
+        commit(next);
       }
     },
     updateSettings(patch) {
       object(patch, '设置'); assertSafeTree(patch);
-      state.settings = settings({ ...state.settings, ...patch });
-      persist();
-      return copy(state.settings);
+      const next = copy(state);
+      next.settings = settings({ ...next.settings, ...patch });
+      commit(next);
+      return copy(next.settings);
     },
     dueReviews() {
       const at = currentDate().getTime();
-      return state.papers.filter(paper => !paper.archivedAt && state.reviews[paper.id] &&
+      return mergedPapers().filter(paper => !paper.archivedAt && state.reviews[paper.id] &&
         new Date(state.reviews[paper.id].dueAt).getTime() <= at)
-        .sort((a, b) => new Date(state.reviews[a.id].dueAt) - new Date(state.reviews[b.id].dueAt))
-        .map(copy);
+        .sort((a, b) => new Date(state.reviews[a.id].dueAt) - new Date(state.reviews[b.id].dueAt)).map(copy);
     },
     exportBackup() {
-      return JSON.stringify({
-        format: 'yanli-backup', version: 1, exportedAt: currentDate().toISOString(), state,
-      }, null, 2);
+      const selected = [...state.papers, ...state.snapshots];
+      const payload = {
+        format: 'yanli-backup', version: 2, exportedAt: currentDate().toISOString(),
+        state: {
+          version: 1, papers: selected, bookmarks: state.bookmarks, reviews: state.reviews,
+          notes: state.notes, history: state.history, settings: state.settings,
+        },
+        privatePaperIds: state.papers.map(paper => paper.id),
+        legacyPaperIds: state.legacyPaperIds, aliases: state.aliases,
+      };
+      const pretty = JSON.stringify(payload, null, 2);
+      return new TextEncoder().encode(pretty).length <= LIMITS.backupBytes ? pretty : JSON.stringify(payload);
     },
     importBackup(text) {
       if (typeof text !== 'string' || new TextEncoder().encode(text).length > LIMITS.backupBytes) {
@@ -554,48 +780,72 @@ export function createStore(seedPapers = [], options = {}) {
       let payload;
       try { payload = JSON.parse(text); } catch { fail('无法读取 JSON 文件，请选择研粒导出的完整备份。'); }
       object(payload, '备份'); assertSafeTree(payload);
-      if (payload.format !== 'yanli-backup' || payload.version !== 1) fail('请选择研粒版本 1 的备份文件。');
+      if (payload.format !== 'yanli-backup' || ![1, 2].includes(payload.version)) {
+        fail('请选择研粒版本 1 或 2 的备份文件。');
+      }
       iso(payload.exportedAt, '备份导出时间');
       const incoming = validateState(payload.state);
-      const merged = copy(state);
-      const remap = new Map();
-      let addedPapers = 0;
-      let updatedNotes = 0;
-      for (const paper of incoming.papers) {
-        const existing = merged.papers.find(item => paper.doi && item.doi === paper.doi) ||
-          merged.papers.find(item => item.id === paper.id);
-        if (!existing) {
-          merged.papers.push(paper); remap.set(paper.id, paper.id); addedPapers += 1;
-        } else {
-          if (existing.doi && paper.doi && existing.doi !== paper.doi) {
-            fail('备份中的论文编号对应不同 DOI，已取消导入以保护现有记录。');
-          }
-          remap.set(paper.id, existing.id);
-          const chosen = chooseNewer(existing, paper);
-          if (chosen === paper) merged.papers[merged.papers.indexOf(existing)] = { ...paper, id: existing.id };
-        }
+      const incomingIDs = new Set(incoming.papers.map(paper => paper.id));
+      const incomingPrivate = payload.version === 1 ? [...incomingIDs] : payload.privatePaperIds;
+      if (!Array.isArray(incomingPrivate) || incomingPrivate.length > LIMITS.privatePapers ||
+          incomingPrivate.some(id => !incomingIDs.has(safeID(id)))) fail('备份的个人论文映射不正确。');
+      const privateIDs = new Set(incomingPrivate);
+      const incomingLegacy = payload.version === 1 ? incomingPrivate : payload.legacyPaperIds || [];
+      if (!Array.isArray(incomingLegacy) || incomingLegacy.some(id => !privateIDs.has(safeID(id)))) {
+        fail('备份的旧版论文映射不正确。');
       }
-      if (merged.papers.length > LIMITS.papers) fail('合并后超过 500 篇论文，尚未修改任何现有数据。');
-      merged.bookmarks = [...new Set([...merged.bookmarks, ...incoming.bookmarks.map(id => remap.get(id))])];
+      const next = copy(state), remap = new Map();
+      const current = identityIndex(mergedPapers());
+      let addedPapers = 0, updatedNotes = 0;
+      for (const paper of incoming.papers) {
+        const existing = current.byDOI.get(paper.doi) || current.byID.get(paper.id);
+        if (existing && existing.doi && paper.doi && existing.doi !== paper.doi) {
+          fail('备份中的论文编号对应不同 DOI，已取消导入以保护现有记录。');
+        }
+        const id = existing ? existing.id : paper.id;
+        remap.set(paper.id, id);
+        const normalized = { ...paper, id };
+        if (!existing) addedPapers += 1;
+        if (privateIDs.has(paper.id)) {
+          const index = next.papers.findIndex(item => item.id === id);
+          const previous = index >= 0 ? next.papers[index] : null;
+          const chosen = chooseNewer(previous, normalized);
+          if (index >= 0) next.papers[index] = chosen;
+          else next.papers.push(chosen);
+          next.snapshots = next.snapshots.filter(item => item.id !== id);
+          if (incomingLegacy.includes(paper.id) && !previous) next.legacyPaperIds.push(id);
+        } else if (!next.papers.some(item => item.id === id)) {
+          const index = next.snapshots.findIndex(item => item.id === id);
+          if (index >= 0) next.snapshots[index] = chooseNewer(next.snapshots[index], normalized);
+          else next.snapshots.push(normalized);
+        }
+        current.byID.set(id, normalized);
+        if (paper.doi) current.byDOI.set(paper.doi, normalized);
+        if (id !== paper.id) next.aliases[paper.id] = id;
+      }
+      for (const [from, to] of Object.entries(aliasMap(payload.aliases))) {
+        const target = remap.get(to) || to;
+        if (!own(next.aliases, from)) next.aliases[from] = target;
+      }
+      next.bookmarks = [...new Set([...next.bookmarks, ...incoming.bookmarks.map(id => remap.get(id))])];
       for (const [sourceID, record] of Object.entries(incoming.notes)) {
-        const id = remap.get(sourceID);
-        const previous = merged.notes[id];
+        const id = remap.get(sourceID), previous = next.notes[id];
         const chosen = chooseNewer(previous, record);
         if (chosen !== previous) updatedNotes += 1;
-        merged.notes[id] = chosen;
+        next.notes[id] = chosen;
       }
       for (const [sourceID, record] of Object.entries(incoming.reviews)) {
         const id = remap.get(sourceID);
-        merged.reviews[id] = chooseNewer(merged.reviews[id], record);
+        next.reviews[id] = chooseNewer(next.reviews[id], record);
       }
-      const combined = [...merged.history, ...incoming.history.map(entry => ({ ...entry, paperId: remap.get(entry.paperId) }))];
+      const combined = [...next.history, ...incoming.history.map(entry => ({ ...entry, paperId: remap.get(entry.paperId) }))];
       const unique = new Map(combined.map(entry => [entry.paperId + '|' + entry.action + '|' + entry.at, entry]));
-      merged.history = [...unique.values()].sort((a, b) => new Date(a.at) - new Date(b.at)).slice(-LIMITS.history);
-      // Keep this device's appearance/preferences while merging the actual learning records.
-      const validated = validateState(merged);
-      checkGrowthSize(validated);
-      state = validated;
-      persist(true);
+      next.history = [...unique.values()].sort((a, b) => new Date(a.at) - new Date(b.at)).slice(-LIMITS.history);
+      next.legacyPaperIds = [...new Set(next.legacyPaperIds)];
+      reconcileLegacy(next, catalog);
+      pruneSnapshots(next);
+      const validated = validatePersonal(next);
+      commit(validated, true);
       return { papers: addedPapers, notes: updatedNotes };
     },
   };

@@ -1,5 +1,5 @@
-import { createStore, normalizeDoi, lookupDoi, paperFromText, validatePaper, exportNotesMarkdown } from './core.js';
-import { seedPapers } from './seeds.js';
+import { createStore, normalizeDoi, lookupDoi, paperFromText, validatePaper, exportNotesMarkdown } from './core.js?v=2.0.0';
+import { seedPapers } from './seeds.js?v=2.0.0';
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -41,13 +41,15 @@ const dateLabel = value => {
 };
 
 const store = createStore(seedPapers);
-const ui = { tab:'discover', view:'discover', paperId:null, from:'discover', deck:[], index:0, topic:'全部', shelfMode:'all', shelfTopic:'全部', search:'', quiz:null, importMode:'doi', importDraft:null, importController:null, noteTimer:null, pendingNote:null, toastTimer:null, tipDismissed:false };
+const ui = { tab:'discover', view:'discover', paperId:null, from:'discover', deck:[], index:0, topic:'全部', shelfMode:'all', shelfTopic:'全部', shelfLimit:20, search:'', quiz:null, importMode:'doi', importDraft:null, importController:null, noteTimer:null, pendingNote:null, toastTimer:null, tipDismissed:false, browsed:new Set(), catalogStatus:'idle', catalogError:'', catalogUpdates:[], catalogPromise:null, lastCatalogAttempt:0 };
 try { ui.tipDismissed = sessionStorage.getItem('yanli.tip.dismissed') === '1'; } catch {}
+try { const seen=JSON.parse(sessionStorage.getItem('yanli.browsed')||'null');if(seen?.day===dayKey()&&Array.isArray(seen.ids))ui.browsed=new Set(seen.ids.filter(id=>typeof id==='string').slice(-20000)); } catch {}
 const modal = $('#modal');
 let lastFocus = null;
+let renderSnapshot = null;
 $('#settings-button').innerHTML = icon('settings');
 
-function state() { return store.getState(); }
+function state() { return renderSnapshot || store.getState(); }
 function paper(id) { return state().papers.find(p => p.id === id); }
 function announce(message, duration = 3500) {
   clearTimeout(ui.toastTimer); const el = $('#toast'); el.textContent = message; el.hidden = false;
@@ -68,12 +70,95 @@ function validRecall(p) { return (p?.recall || []).filter(r => r.question?.trim(
 function duePapers() { return store.dueReviews().filter(p => validRecall(p).length); }
 function readToday() { return new Set(state().history.filter(h => h.action === 'read' && dayKey(new Date(h.at)) === dayKey()).map(h => h.paperId)).size; }
 function hashString(s) { let n = 0; for (const c of s) n = (n * 31 + c.charCodeAt(0)) >>> 0; return n; }
-function buildDeck() {
-  let list = state().papers.filter(p => !p.archivedAt);
-  if (ui.topic === '我的导入') list = list.filter(p => !p.isSeed);
-  else if (ui.topic !== '全部') list = list.filter(p => `${p.topics.join(' ')} ${p.title}`.includes(ui.topic));
-  list.sort((a,b) => hashString(dayKey() + a.id) - hashString(dayKey() + b.id));
-  ui.deck = list.slice(0, Math.min(Number(state().settings.dailyGoal) || 3, list.length)).map(p => p.id); ui.index = 0;
+function catalogIds(s=state()) { return new Set(s.catalog?.paperIds || []); }
+function isImported(p,ids=catalogIds()) { return !p.isSeed && !ids.has(p.id); }
+function addedTime(p) { const value=Date.parse(p.addedAt || p.createdAt || '');return Number.isFinite(value)?value:0; }
+function topicMatches(p,topic) {
+  const text=`${p.topics.join(' ')} ${p.title} ${p.originalTitle}`;
+  const aliases={'羽流':/羽流|羽状流|plume|deep.sea.mining/i,'PINN':/PINN|physics.informed/i,'神经算子':/神经算子|neural.operator|DeepONet|Fourier.neural/i,'湍流':/湍流|turbulen/i,'颗粒输运':/颗粒|沉积|输沙|particle|sediment|suspension|floccul/i};
+  return aliases[topic]?aliases[topic].test(text):text.includes(topic);
+}
+function candidatePapers(s=state()) {
+  const ids=catalogIds(s),read=new Set(s.history.filter(h=>h.action==='read').map(h=>h.paperId));
+  let list=s.papers.filter(p=>!p.archivedAt);
+  if(ui.topic==='我的导入')list=list.filter(p=>isImported(p,ids));
+  else if(ui.topic==='最新入库')list=list.filter(p=>ids.has(p.id)||p.addedAt);
+  else if(ui.topic!=='全部')list=list.filter(p=>topicMatches(p,ui.topic));
+  list.sort((a,b)=>{
+    const recent=addedTime(b)-addedTime(a),unread=Number(read.has(a.id))-Number(read.has(b.id));
+    return (ui.topic==='最新入库'?recent||unread:unread||recent)||hashString(dayKey()+a.id)-hashString(dayKey()+b.id);
+  });
+  return list;
+}
+function saveBrowsed() { try { sessionStorage.setItem('yanli.browsed',JSON.stringify({day:dayKey(),ids:[...ui.browsed].slice(-20000)})); } catch {} }
+function advanceCard() { const id=ui.deck[ui.index];if(id){ui.browsed.add(id);saveBrowsed();ui.index++;render();} }
+function buildDeck({repeat=false}={}) {
+  const s=state(),list=candidatePapers(s);
+  if(repeat){for(const p of list)ui.browsed.delete(p.id);saveBrowsed();}
+  const remaining=list.filter(p=>!ui.browsed.has(p.id));
+  ui.deck=remaining.slice(0,Number(s.settings.dailyGoal)||3).map(p=>p.id);ui.index=0;
+}
+function formatAdded(value) {
+  const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+}
+function readingLabel(p) {
+  if(p.sourceLabel?.startsWith('个人编辑')||p.sourceLevel==='user')return '个人整理';
+  if(p.readingLevel==='metadata'||p.sourceLevel==='metadata')return '仅书目信息';
+  if(p.readingLevel==='curated')return '中文导读';
+  if(p.readingLevel==='abstract-guide')return '摘要导读';
+  if(p.sourceLevel==='abstract')return /[\u3400-\u9fff]/.test(p.summary||'')?'摘要导读':'摘要索引';
+  return p.sourceLevel==='project'?'作者项目导读':'全文材料';
+}
+function readingHeading(p) {
+  if(p.sourceLevel==='metadata')return '阅读线索';
+  if(p.sourceLevel==='user')return '我的材料摘录';
+  return p.problem&&p.method&&p.result?`${readingLabel(p)} · 记住一句`:`${readingLabel(p)} · 内容预览`;
+}
+function paperDates(p) {
+  const publication=/^\d{4}-\d{2}-\d{2}/.test(p.publicationDate||'')?p.publicationDate.slice(0,10):p.year?`${p.year} 年`:'';
+  const added=formatAdded(p.addedAt);
+  return [publication?`发表：${publication}`:'',added?`入库：${added}`:''].filter(Boolean).join(' · ');
+}
+function catalogStatusMarkup() {
+  const s=state(),meta=s.catalog||{},latest=ui.catalogUpdates[0],total=meta.loaded?meta.total:s.papers.length;
+  let detail='正在检查公共论文库更新';
+  if(latest)detail=`最近入库 ${latest.added} 篇 · ${formatAdded(latest.at)}`;
+  else if(meta.updatedAt)detail=`目录更新于 ${formatAdded(meta.updatedAt)}`;
+  else if(ui.catalogStatus!=='loading')detail='当前可用材料，联网后更新公共论文库';
+  return `<section class="catalog-status" aria-label="论文库更新状态"><div><p class="catalog-title">${meta.loaded?'公共论文库':'当前材料'} <strong>${Number(total).toLocaleString('zh-CN')}</strong> 篇</p><p class="catalog-meta">${esc(detail)}</p>${ui.catalogError?`<p class="catalog-error" role="status">${esc(ui.catalogError)}</p>`:''}</div><button class="text-button catalog-refresh" type="button" data-action="refresh-catalog" ${ui.catalogStatus==='loading'?'disabled':''}>${icon('repeat')}${ui.catalogStatus==='loading'?'更新中':'刷新'}</button></section>`;
+}
+function refreshCatalogUi() {
+  if(ui.view==='discover')render();
+  else if(ui.view==='shelf'&&$('#shelf-results'))$('#shelf-results').innerHTML=renderShelfResults();
+  updateStorageWarning();
+}
+async function fetchCatalogJson(path,signal) {
+  const response=await fetch(new URL(path,import.meta.url),{cache:'no-store',signal});
+  if(!response.ok)throw new Error('目录暂时不可用');
+  const text=await response.text();if(text.length>30*1024*1024)throw new Error('目录文件过大');
+  return JSON.parse(text);
+}
+async function syncCatalog({manual=false}={}) {
+  if(ui.catalogPromise)return ui.catalogPromise;
+  if(!manual&&Date.now()-ui.lastCatalogAttempt<30000)return;
+  ui.lastCatalogAttempt=Date.now();ui.catalogStatus='loading';ui.catalogError='';refreshCatalogUi();
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
+  ui.catalogPromise=(async()=>{
+    try{
+      const [catalogResult,updatesResult]=await Promise.allSettled([fetchCatalogJson('./data/catalog.json',controller.signal),fetchCatalogJson('./data/updates.json',controller.signal)]);
+      if(catalogResult.status!=='fulfilled')throw catalogResult.reason;
+      const data=catalogResult.value;if(!data||data.schemaVersion!==1||!Array.isArray(data.papers))throw new Error('目录格式不正确');
+      const result=store.syncCatalog(data.papers,{schemaVersion:data.schemaVersion,updatedAt:data.updatedAt,total:data.total});
+      if(updatesResult.status==='fulfilled'&&Array.isArray(updatesResult.value?.updates))ui.catalogUpdates=updatesResult.value.updates.filter(e=>e&&Number.isInteger(e.added)&&e.added>=0&&Number.isFinite(Date.parse(e.at))).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+      ui.catalogStatus='ready';
+      if(!ui.deck.length||(!ui.browsed.size&&ui.index===0))buildDeck();
+      refreshCatalogUi();
+      if(manual)announce(result.added?`论文库已更新，新增 ${result.added} 篇。`:'已检查，当前论文库是最新版本。');
+      return result;
+    }catch(error){ui.catalogStatus='error';ui.catalogError='更新暂未完成，现有论文和学习记录仍可使用。';refreshCatalogUi();if(manual)announce(ui.catalogError,5000);return null;}
+    finally{clearTimeout(timer);ui.catalogPromise=null;}
+  })();
+  return ui.catalogPromise;
 }
 function flushNote() {
   clearTimeout(ui.noteTimer);
@@ -98,7 +183,7 @@ function navMarkup() {
 }
 function heading(title, subtitle, right = '', eyebrow = 'A LITTLE, EVERY DAY') { return `<div class="page-heading"><div><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>${right}</div>`; }
 function empty(title, description, controls = '', symbol = 'sprout') { return `<section class="empty-state"><div class="empty-art">${icon(symbol)}</div><h2>${esc(title)}</h2><p>${description}</p><div class="inline-actions">${controls}</div></section>`; }
-function sourceMeta(p) { return [p.venue, p.year].filter(Boolean).join(' · ') || '个人阅读材料'; }
+function sourceMeta(p) { return [p.venue, p.year?`${p.year} 年发表`:''].filter(Boolean).join(' · ') || '个人阅读材料'; }
 function figure(p) {
   const ocean = `${p.title} ${p.topics.join(' ')}`.match(/羽流|海|沉积|采矿/);
   return `<div class="paper-figure"><svg viewBox="0 0 400 130" role="img" aria-label="${ocean ? '近底羽流与悬浮输运的概念示意' : '研究问题、证据与理解的概念示意'}">${ocean ? '<path d="M20 104 Q110 98 210 104 T380 104" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"/><path d="M35 98 Q60 53 114 69 Q148 64 182 98Z" fill="currentColor" opacity=".16"/><path d="M65 98 Q115 30 172 66 Q215 70 258 98Z" fill="currentColor" opacity=".1"/><path d="M80 88 Q130 56 183 83" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"/><circle cx="252" cy="52" r="3" fill="currentColor" opacity=".4"/><circle cx="285" cy="37" r="2.5" fill="currentColor" opacity=".35"/><circle cx="316" cy="51" r="3" fill="currentColor" opacity=".3"/><circle cx="345" cy="29" r="2" fill="currentColor" opacity=".4"/><text x="55" y="35" font-size="15" fill="currentColor">近底过程</text><text x="257" y="85" font-size="15" fill="currentColor">悬浮输运</text>' : '<path d="M100 58H155M245 58H300" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"/><rect x="25" y="29" width="85" height="57" rx="16" fill="currentColor" opacity=".08"/><rect x="157" y="29" width="85" height="57" rx="16" fill="currentColor" opacity=".12"/><rect x="290" y="29" width="85" height="57" rx="16" fill="currentColor" opacity=".08"/><text x="67" y="64" text-anchor="middle" font-size="15" fill="currentColor">问题</text><text x="200" y="64" text-anchor="middle" font-size="15" fill="currentColor">证据</text><text x="332" y="64" text-anchor="middle" font-size="15" fill="currentColor">理解</text>'}</svg><span class="figure-caption">概念示意，非原文数据</span></div>`;
@@ -109,26 +194,27 @@ function sidePanel() {
 }
 function localTip() { return ui.tipDismissed ? '' : `<div class="local-tip">${icon('shield')}<span>笔记和复习记录保存在当前浏览器。换设备前，可到设置导出备份。</span><button type="button" data-action="dismiss-tip" aria-label="收起本次提示">×</button></div>`; }
 function renderDiscover() {
-  const p = paper(ui.deck[ui.index]); const total = ui.deck.length;
-  const chips = ['全部','羽流','PINN','我的导入'].map(t => `<button type="button" class="topic-pill" data-action="topic" data-topic="${t}" aria-pressed="${ui.topic === t}">${t === '羽流' ? '深海羽流' : t}</button>`).join('');
+  const s=state(),p=s.papers.find(item=>item.id===ui.deck[ui.index]),total=ui.deck.length,pool=candidatePapers(s),remaining=pool.filter(item=>!ui.browsed.has(item.id)).length;
+  const chips = ['全部','最新入库','羽流','PINN','神经算子','湍流','颗粒输运','我的导入'].map(t => `<button type="button" class="topic-pill" data-action="topic" data-topic="${t}" aria-pressed="${ui.topic === t}">${t === '羽流' ? '深海羽流' : t}</button>`).join('');
   let content;
-  if (!total) content = empty('这里还没有论文','添加一篇论文，或换个主题开始今天的阅读。',button('添加论文','import','primary') + button('查看全部','topic','','data-topic="全部"'),'book');
-  else if (!p) content = empty('今天，读到这里',`本轮 ${total} 张卡片已浏览。<br>选一个值得记住的点，再回忆一次。`,button('去复习','nav','primary','data-view="review"') + button('再看本轮','restart') + `<button type="button" class="text-button" data-action="previous">撤销最后一次划过</button>`);
+  if (!pool.length) content = empty('这里还没有论文','添加一篇论文，或换个主题开始今天的阅读。',button('添加论文','import','primary') + button('查看全部','topic','','data-topic="全部"'),'book');
+  else if (!total) content = empty('这个主题，已浏览一遍',`共 ${pool.length} 篇材料。<br>可以换个主题，或重新挑选值得深入的论文。`,button('重新浏览此主题','restart-catalog','primary') + button('去复习','nav','','data-view="review"'));
+  else if (!p) content = empty('这一组，读到这里',`本轮 ${total} 张卡片已浏览。${remaining?`本主题还有 ${remaining} 篇待浏览。`:'本主题已浏览一遍。'}<br>翻过卡片不会标记已读，深入读完后可以自己标记。`,button(remaining?'继续下一组':'重新浏览此主题',remaining?'next-group':'restart-catalog','primary') + button('去复习','nav','','data-view="review"') + button('再看本轮','restart') + `<button type="button" class="text-button" data-action="previous">撤销最后一次划过</button>`);
   else {
-    const saved = state().bookmarks.includes(p.id);
-    content = `<div class="progress-track" aria-label="本轮第 ${ui.index + 1} 张，共 ${total} 张">${ui.deck.map((_,i)=>`<span class="${i <= ui.index ? 'current' : ''}"></span>`).join('')}</div><article class="paper-card" data-swipe><div class="paper-card-body"><div class="paper-meta"><span class="tag">${esc(p.topics[0] || '我的论文')}</span><span class="meta">${esc(sourceMeta(p))}</span></div><h2 class="card-title">${esc(p.title)}</h2>${figure(p)}<div class="key-label">${icon('light')}${p.sourceLevel === 'metadata' ? '阅读线索' : p.sourceLevel === 'user' ? '我的材料摘录' : '记住一句'}</div><p class="key-finding">${esc(truncate(p.summary || p.result || '资料已收进书架。补充摘要或阅读笔记后，可以整理自己的学习卡。', 200))}</p><div class="boundary">${esc(p.limitations || '当前材料未提供完整适用条件，深入使用前请回到原文核对。')}</div></div><footer class="card-footer">${icon('source')}<span>阅读依据：${esc(p.sourceLabel || '用户提供材料')}</span></footer></article><div class="card-controls">${button('下一张','next')}${button(`${icon('book')}读一读`,'read','primary',`data-id="${esc(p.id)}"`)}${button(`${icon('bookmark')}${saved ? '已收藏' : '收藏'}`,'bookmark',saved ? 'soft' : '',`data-id="${esc(p.id)}" aria-pressed="${saved}"`)}</div><div class="sub-controls"><span class="meta">左划下一张 · 右划返回</span><button type="button" class="text-button" data-action="previous" ${ui.index === 0 ? 'disabled' : ''}>${icon('undo')}上一张</button></div>${localTip()}`;
+    const saved = s.bookmarks.includes(p.id);
+    content = `<div class="progress-track" aria-label="本轮第 ${ui.index + 1} 张，共 ${total} 张">${ui.deck.map((_,i)=>`<span class="${i <= ui.index ? 'current' : ''}"></span>`).join('')}</div><article class="paper-card" data-swipe><div class="paper-card-body"><div class="paper-meta"><span class="tag">${esc(p.topics[0] || '我的论文')}</span><span class="meta">${esc(sourceMeta(p))}</span></div><h2 class="card-title">${esc(p.title)}</h2>${figure(p)}<div class="key-label">${icon('light')}${esc(readingHeading(p))}</div><p class="key-finding">${esc(truncate(p.summary || p.result || '资料已收进书架。补充摘要或阅读笔记后，可以整理自己的学习卡。', 200))}</p><div class="boundary">${esc(p.limitations || '当前材料未提供完整适用条件，深入使用前请回到原文核对。')}</div></div><footer class="card-footer">${icon('source')}<span>${esc(readingLabel(p))} · ${esc(p.sourceLabel || '用户提供材料')}${p.addedAt?`<span class="card-added">入库 ${esc(formatAdded(p.addedAt))}</span>`:''}</span></footer></article><div class="card-controls">${button('下一张','next')}${button(`${icon('book')}读一读`,'read','primary',`data-id="${esc(p.id)}"`)}${button(`${icon('bookmark')}${saved ? '已收藏' : '收藏'}`,'bookmark',saved ? 'soft' : '',`data-id="${esc(p.id)}" aria-pressed="${saved}"`)}</div><div class="sub-controls"><span class="meta">左划下一张 · 右划返回</span><button type="button" class="text-button" data-action="previous" ${ui.index === 0 ? 'disabled' : ''}>${icon('undo')}上一张</button></div>${localTip()}`;
   }
-  return heading('在间隙里，读懂一点', '一次小小的阅读，一点真实的积累。', total && p ? `<div class="edition">${ui.index + 1}<small>/ ${total}</small></div>` : '') + `<div class="reading-layout"><div class="reading-column"><div class="topic-row" aria-label="发现主题">${chips}</div>${content}</div>${sidePanel()}</div>`;
+  return heading('在间隙里，读懂一点', '一次小小的阅读，一点真实的积累。', total && p ? `<div class="edition">${ui.index + 1}<small>/ ${total}</small></div>` : '') + `<div class="reading-layout"><div class="reading-column">${catalogStatusMarkup()}<div class="topic-row" aria-label="发现主题">${chips}</div>${content}</div>${sidePanel()}</div>`;
 }
 function section(label, text, symbol='book', cls='') { return text?.trim() ? `<section class="detail-section ${cls}"><h2 class="section-label">${icon(symbol)}${label}</h2><p class="detail-copy">${esc(text)}</p></section>` : ''; }
 function renderDetail() {
   const p = paper(ui.paperId); if (!p) return empty('这张卡片暂时找不到','请回到书架查看其他论文。',button('返回书架','nav','primary','data-view="shelf"'));
   const s = state(), bookmarked = s.bookmarks.includes(p.id), queued = Boolean(s.reviews[p.id]), note = ui.pendingNote?.id === p.id ? ui.pendingNote.text : s.notes[p.id]?.text || '', url = safeUrl(p.url), recall = validRecall(p);
-  return `<div class="detail-container"><button class="text-button back-button" type="button" data-action="back">${icon('back')}返回${ui.from === 'shelf' ? '书架' : ui.from === 'review' ? '复习' : '发现'}</button><article class="detail-hero"><div class="paper-meta"><span class="tag">${esc(p.topics[0] || '我的论文')}</span><span class="meta">${esc(sourceMeta(p))}</span><span class="tag">${esc(p.sourceLabel || '个人材料')}</span></div><h1>${esc(p.title)}</h1>${p.originalTitle && p.originalTitle !== p.title ? `<p class="original-title">${esc(p.originalTitle)}</p>` : ''}<p class="detail-byline">${esc(p.authors || '')}${p.doi ? `<br>DOI：${esc(p.doi)}` : ''}</p>${p.sourceLevel === 'metadata' ? '<div class="notice warm" style="margin-top:20px">目前只有论文信息。补充摘要、核心结论或自己的解读后，才能建立有内容的学习卡。</div>' : ''}${section(p.sourceLevel === 'user' ? '材料摘录' : '先记住这一点',p.summary,'light')}${section('研究问题',p.problem,'help')}${section('采用的方法',p.method,'layers')}${section('关键发现',p.result && p.result !== p.summary ? p.result : '','book')}${section('适用边界',p.limitations,'shield','detail-boundary')}${section('研究启发 · 请独立验证',p.insight,'sprout')}<section class="detail-section"><h2 class="section-label">${icon('source')}回到证据</h2>${(p.evidence || []).map(e=>`<div class="evidence-item"><strong>${esc(e.label || '来源材料')}</strong><p>${esc(e.text)}</p>${safeUrl(e.url) ? `<a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener noreferrer">查看出处 ${icon('external')}</a>` : ''}</div>`).join('')}${url ? `<a class="button small" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icon('external')}打开原始来源</a>` : '<p class="meta">这份材料尚未附上原始链接，可在编辑卡片中补充。</p>'}</section>${p.sourceText ? `<details class="source-disclosure"><summary>查看导入的原始文字</summary><div class="source-text">${esc(p.sourceText)}</div></details>` : ''}</article><div class="detail-tools">${button(`${icon('bookmark')}${bookmarked ? '已收藏' : '收藏'}`,'bookmark',bookmarked?'soft':'',`data-id="${esc(p.id)}" aria-pressed="${bookmarked}"`)}${button(`${icon('repeat')}${queued ? '已加入复习' : '加入复习'}`,'queue',queued?'soft':'',`data-id="${esc(p.id)}"`)}${button(`${icon('light')}回忆一下`,'quiz','primary',`data-id="${esc(p.id)}" data-practice="true"`)}${button('标记已读','mark-read','',`data-id="${esc(p.id)}"`)}</div>${!recall.length ? `<div class="notice">这张卡片还没有回忆题。整理一个问题和答案，就可以开始复习。<br><button class="text-button" type="button" data-action="edit" data-id="${esc(p.id)}">补充学习卡</button></div>` : ''}<section class="notes-box"><div class="notes-heading"><h2>留一点自己的想法</h2><span class="save-status" id="note-status">${note ? '已保存到此浏览器' : '写下后自动保存'}</span></div><label class="sr-only" for="paper-note">这篇论文的个人笔记</label><textarea id="paper-note" maxlength="20000" data-paper-id="${esc(p.id)}" placeholder="它与我的研究有什么联系？\n下一步想验证什么？">${esc(note)}</textarea><div class="notes-help"><p>个人笔记保存在当前浏览器。</p><button type="button" class="text-button" data-action="save-note">保存笔记</button></div></section><div class="sub-controls"><button type="button" class="text-button" data-action="edit" data-id="${esc(p.id)}">${icon('note')}编辑学习卡</button><button type="button" class="text-button" data-action="export-notes">${icon('download')}导出笔记</button></div></div>`;
+  return `<div class="detail-container"><button class="text-button back-button" type="button" data-action="back">${icon('back')}返回${ui.from === 'shelf' ? '书架' : ui.from === 'review' ? '复习' : '发现'}</button><article class="detail-hero"><div class="paper-meta"><span class="tag">${esc(p.topics[0] || '我的论文')}</span><span class="meta">${esc(sourceMeta(p))}</span><span class="tag">${esc(readingLabel(p))}</span></div><h1>${esc(p.title)}</h1>${p.originalTitle && p.originalTitle !== p.title ? `<p class="original-title">${esc(p.originalTitle)}</p>` : ''}<p class="detail-byline">${esc(p.authors || '')}${p.doi ? `<br>DOI：${esc(p.doi)}` : ''}</p>${paperDates(p)?`<p class="paper-dates">${esc(paperDates(p))}</p>`:''}${p.sourceLevel === 'metadata' ? '<div class="notice warm" style="margin-top:20px">目前只有论文信息。补充摘要、核心结论或自己的解读后，才能建立有内容的学习卡。</div>' : ''}${section(readingHeading(p),p.summary,'light')}${section('研究问题',p.problem,'help')}${section('采用的方法',p.method,'layers')}${section(p.sourceLevel === 'metadata' ? '阅读提示' : '材料中的结果',p.result && p.result !== p.summary ? p.result : '','book')}${section('适用边界',p.limitations,'shield','detail-boundary')}${section('研究启发 · 请独立验证',p.insight,'sprout')}<section class="detail-section"><h2 class="section-label">${icon('source')}回到证据</h2><p class="detail-source-label">${esc(p.sourceLabel || '个人阅读材料')}</p>${(p.evidence || []).map(e=>`<div class="evidence-item"><strong>${esc(e.label || '来源材料')}</strong><p>${esc(e.text)}</p>${safeUrl(e.url) ? `<a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener noreferrer">查看出处 ${icon('external')}</a>` : ''}</div>`).join('')}${url ? `<a class="button small" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icon('external')}打开原始来源</a>` : '<p class="meta">这份材料尚未附上原始链接，可在编辑卡片中补充。</p>'}</section>${p.sourceText ? `<details class="source-disclosure"><summary>查看导入的原始文字</summary><div class="source-text">${esc(p.sourceText)}</div></details>` : ''}</article><div class="detail-tools">${button(`${icon('bookmark')}${bookmarked ? '已收藏' : '收藏'}`,'bookmark',bookmarked?'soft':'',`data-id="${esc(p.id)}" aria-pressed="${bookmarked}"`)}${button(`${icon('repeat')}${queued ? '已加入复习' : '加入复习'}`,'queue',queued?'soft':'',`data-id="${esc(p.id)}"`)}${button(`${icon('light')}回忆一下`,'quiz','primary',`data-id="${esc(p.id)}" data-practice="true"`)}${button('标记已读','mark-read','',`data-id="${esc(p.id)}"`)}</div>${!recall.length ? `<div class="notice">这张卡片还没有回忆题。整理一个问题和答案，就可以开始复习。<br><button class="text-button" type="button" data-action="edit" data-id="${esc(p.id)}">补充学习卡</button></div>` : ''}<section class="notes-box"><div class="notes-heading"><h2>留一点自己的想法</h2><span class="save-status" id="note-status">${note ? '已保存到此浏览器' : '写下后自动保存'}</span></div><label class="sr-only" for="paper-note">这篇论文的个人笔记</label><textarea id="paper-note" maxlength="20000" data-paper-id="${esc(p.id)}" placeholder="它与我的研究有什么联系？\n下一步想验证什么？">${esc(note)}</textarea><div class="notes-help"><p>个人笔记保存在当前浏览器。</p><button type="button" class="text-button" data-action="save-note">保存笔记</button></div></section><div class="sub-controls"><button type="button" class="text-button" data-action="edit" data-id="${esc(p.id)}">${icon('note')}编辑学习卡</button><button type="button" class="text-button" data-action="export-notes">${icon('download')}导出笔记</button></div></div>`;
 }
-function listCard(p, type='shelf') {
-  const s = state(), r = s.reviews[p.id], note = s.notes[p.id]?.text;
-  const meta = type === 'review' ? `${dateLabel(r?.dueAt)}${r?.lastReviewedAt ? ` · 已回忆 ${r.repetitions || 0} 次` : ' · 尚未回忆'}` : sourceMeta(p);
+function listCard(p, type='shelf', s=state()) {
+  const r = s.reviews[p.id], note = s.notes[p.id]?.text;
+  const meta = type === 'review' ? `${dateLabel(r?.dueAt)}${r?.lastReviewedAt ? ` · 已回忆 ${r.repetitions || 0} 次` : ' · 尚未回忆'}` : `${sourceMeta(p)} · ${readingLabel(p)}${p.addedAt?` · 入库 ${formatAdded(p.addedAt)}`:''}`;
   return `<article class="list-card"><div class="list-card-main"><span class="tag">${esc(p.topics[0] || '我的论文')}</span><h3>${esc(p.title)}</h3><p class="meta">${esc(meta)}</p>${type === 'shelf' && note?.trim() ? `<p class="saved-note-preview">我的笔记：${esc(truncate(note,100))}</p>` : ''}</div><div class="list-card-actions">${button(type === 'review' ? '开始回忆' : '打开卡片',type === 'review' ? 'quiz' : 'read','small',`data-id="${esc(p.id)}" ${type === 'review' && new Date(r?.dueAt) > new Date() ? 'data-practice="true"' : ''}`)}${type === 'review' ? `<button class="text-button" type="button" data-action="unqueue" data-id="${esc(p.id)}">暂停复习</button>` : `<button class="text-button" type="button" data-action="bookmark" data-id="${esc(p.id)}" aria-pressed="${s.bookmarks.includes(p.id)}">${icon('bookmark')}${s.bookmarks.includes(p.id) ? '已收藏' : '收藏'}</button>`}</div></article>`;
 }
 function renderReview() {
@@ -138,16 +224,16 @@ function renderReview() {
   else body = `<section class="review-summary"><span class="quiet-number">${due.length}</span><div><h2 style="font-size:1.08rem">张卡片，现在可复习</h2><p class="meta">先回忆，再翻开答案。</p></div>${due.length ? button('开始一张','quiz','primary',`data-id="${esc(due[0].id)}"`) : ''}</section>${due.length ? `<div class="list-heading"><h2>这一轮，想起来</h2><span class="meta">${due.length} 张</span></div><div class="paper-list">${due.map(p=>listCard(p,'review')).join('')}</div>` : '<div class="notice">这一轮已经完成。下一次复习时间到了，卡片会再次出现在这里。</div>'}${upcoming.length ? `<div class="list-heading"><h2>接下来会遇见</h2><span class="meta">提前练习不改变日期</span></div><div class="paper-list">${upcoming.map(p=>listCard(p,'review')).join('')}</div>` : ''}<p class="quiz-footnote">复习结果记录的是你的自评。跨天再回忆几次，才能判断是否真正记住；它不等于已经掌握整篇论文。关闭网页时不会发送提醒。</p>`;
   return heading('把发现，变成记忆','今天回忆一点，明天少忘一点。','', 'RECALL, THEN REMEMBER')+body;
 }
-function shelfPapers() {
-  const s = state(), q = ui.search.trim().toLocaleLowerCase();
-  return s.papers.filter(p=>!p.archivedAt).filter(p=>ui.shelfMode==='saved'?s.bookmarks.includes(p.id):ui.shelfMode==='notes'?s.notes[p.id]?.text?.trim():ui.shelfMode==='imported'?!p.isSeed:true).filter(p=>ui.shelfTopic==='全部'||p.topics.includes(ui.shelfTopic)).filter(p=>!q||`${p.title} ${p.originalTitle} ${p.authors} ${p.doi} ${p.topics.join(' ')} ${s.notes[p.id]?.text||''}`.toLocaleLowerCase().includes(q));
+function shelfPapers(s=state()) {
+  const q=ui.search.trim().toLocaleLowerCase(),ids=catalogIds(s);
+  return s.papers.filter(p=>!p.archivedAt).filter(p=>ui.shelfMode==='saved'?s.bookmarks.includes(p.id):ui.shelfMode==='notes'?s.notes[p.id]?.text?.trim():ui.shelfMode==='imported'?isImported(p,ids):true).filter(p=>ui.shelfTopic==='全部'||topicMatches(p,ui.shelfTopic)).filter(p=>!q||`${p.title} ${p.originalTitle} ${p.authors} ${p.doi} ${p.topics.join(' ')} ${s.notes[p.id]?.text||''}`.toLocaleLowerCase().includes(q)).sort((a,b)=>addedTime(b)-addedTime(a));
 }
 function renderShelfResults() {
-  const found = shelfPapers();
-  return `<p class="shelf-results">${found.length} 篇论文${ui.search ? ` · 搜索“${esc(ui.search)}”` : ''}</p>${found.length ? `<div class="paper-list">${found.map(p=>listCard(p)).join('')}</div>` : empty('暂时没有找到','试试其他关键词，或把新论文收进来。',button('添加论文','import','primary'),'search')}`;
+  const s=state(),found=shelfPapers(s),shown=found.slice(0,ui.shelfLimit);
+  return `<p class="shelf-results" aria-live="polite">${found.length} 篇论文${found.length>shown.length?` · 已显示 ${shown.length} 篇`:''}${ui.search ? ` · 搜索“${esc(ui.search)}”` : ''}</p>${found.length ? `<div class="paper-list">${shown.map(p=>listCard(p,'shelf',s)).join('')}</div>${found.length>shown.length?`<div class="shelf-pagination">${button(`再看 ${Math.min(20,found.length-shown.length)} 篇`,'load-more')}<p class="meta">还可以继续加载 ${found.length-shown.length} 篇</p></div>`:''}` : empty('暂时没有找到','试试其他关键词，或把新论文收进来。',button('添加论文','import','primary'),'search')}`;
 }
 function renderShelf() {
-  const topics = [...new Set(state().papers.flatMap(p=>p.topics))];
+  const topics = [...new Set(['羽流','PINN','神经算子','湍流','颗粒输运',...state().papers.flatMap(p=>p.topics)])];
   return heading('留给下一次深入','找到读过的论文，也找到当时的想法。','', 'YOUR RESEARCH SHELF')+`<label class="search-bar">${icon('search')}<span class="sr-only">搜索论文、DOI 或个人笔记</span><input id="shelf-search" type="search" placeholder="搜索论文、DOI 或我的笔记" value="${esc(ui.search)}" autocomplete="off"></label><div class="shelf-filters"><label><span class="sr-only">书架范围</span><select id="shelf-mode">${[['all','全部论文'],['saved','我的收藏'],['notes','有笔记'],['imported','我的导入']].map(([v,t])=>`<option value="${v}" ${ui.shelfMode===v?'selected':''}>${t}</option>`).join('')}</select></label><label><span class="sr-only">论文主题</span><select id="shelf-topic"><option value="全部">全部主题</option>${topics.map(t=>`<option ${ui.shelfTopic===t?'selected':''}>${esc(t)}</option>`).join('')}</select></label></div><div id="shelf-results">${renderShelfResults()}</div>`;
 }
 function startQuiz(id, practice=false) {
@@ -162,9 +248,12 @@ function renderQuiz() {
   return `<div class="quiz-container"><button class="text-button back-button" type="button" data-action="quiz-back">${icon('back')}返回</button>${heading('合上答案，想一想',q.practice?'这次是自由练习，不改变复习日期。':'用自己的话说出来，再核对关键点。','', 'A MOMENT TO REMEMBER')}<article class="quiz-card"><div class="paper-meta"><span class="tag">${esc(p.topics[0]||'主动回忆')}</span><span class="meta">${esc(sourceMeta(p))}</span></div><h2 class="quiz-question">${esc(q.question.question)}</h2><p class="think-hint">先在心里回答，或轻声说给自己听。</p>${q.revealed ? `<section class="quiz-answer"><h3 class="section-label">${icon('check')}对照答案</h3><p>${esc(q.question.answer)}</p>${q.question.checkpoints?.length ? `<ul class="checkpoints">${q.question.checkpoints.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>` : ''}</section><div class="rating-row">${button('没想起<small>需要重新学习</small>','grade','rating-button','data-rating="again"')}${button('有印象<small>再巩固一下</small>','grade','rating-button','data-rating="hard"')}${button('能解释<small>下次再检验</small>','grade','rating-button primary','data-rating="good"')}</div>` : button('想好了，翻开答案','reveal','primary block')}</article><p class="quiz-context">来自：${esc(p.title)}</p><p class="quiz-footnote">${q.practice ? '本次自评只帮助你检查理解。要持续记忆，可以在论文页加入复习。' : '按这次真实感受选择。系统会调整下次出现时间，不会把一次自评当成已经掌握。'}</p><button class="text-button" type="button" data-action="read" data-id="${esc(p.id)}">回到解读与来源</button></div>`;
 }
 function render() {
-  applyTheme(); const nav = navMarkup(); $('#desktop-nav').innerHTML=nav; $('#mobile-nav').innerHTML=nav;
-  $('#main').innerHTML = ui.view === 'detail' ? renderDetail() : ui.view === 'quiz' ? renderQuiz() : ui.view === 'review' ? renderReview() : ui.view === 'shelf' ? renderShelf() : renderDiscover();
-  updateStorageWarning();
+  renderSnapshot=store.getState();
+  try{
+    applyTheme(); const nav = navMarkup(); $('#desktop-nav').innerHTML=nav; $('#mobile-nav').innerHTML=nav;
+    $('#main').innerHTML = ui.view === 'detail' ? renderDetail() : ui.view === 'quiz' ? renderQuiz() : ui.view === 'review' ? renderReview() : ui.view === 'shelf' ? renderShelf() : renderDiscover();
+    updateStorageWarning();
+  }finally{renderSnapshot=null;}
 }
 
 function openModal(title, content) {
@@ -226,7 +315,7 @@ function handleEdit(event) {
 }
 function openSettings() {
   const s=state();
-  openModal('按自己的节奏',`<section class="settings-group"><h3>阅读偏好</h3><div class="two-fields"><div class="field"><label for="setting-goal">每轮发现卡片</label><select id="setting-goal"><option value="3" ${s.settings.dailyGoal===3?'selected':''}>3 张，轻轻开始</option><option value="5" ${s.settings.dailyGoal===5?'selected':''}>5 张，多读一点</option></select></div><div class="field"><label for="setting-theme">外观</label><select id="setting-theme">${[['system','跟随系统'],['light','浅色'],['dark','深色']].map(([v,t])=>`<option value="${v}" ${s.settings.theme===v?'selected':''}>${t}</option>`).join('')}</select></div></div></section><section class="settings-group"><h3>把积累好好保存</h3><p class="compact-note">目前有 ${s.papers.length} 篇论文、${s.bookmarks.length} 篇收藏、${Object.values(s.notes).filter(n=>n.text?.trim()).length} 条笔记。数据保存在当前设备的这个浏览器；微信与系统浏览器的记录可能各自独立。清理浏览器数据前，请先备份。</p><div class="backup-buttons">${button(`${icon('download')}完整备份`,'backup','primary')}${button('恢复备份','restore')}${button('导出笔记','export-notes')}</div><p class="compact-note" style="margin-top:12px">换手机时：在旧设备导出 JSON，再在新设备导入。恢复会合并已有记录。</p></section><section class="settings-group"><h3>论文与内容说明</h3><p class="compact-note">种子卡片注明了原始来源与材料范围。新导入的文字保留为材料摘录；你可以编辑成自己的问题与答案。当前版本没有自动 AI 全文解读，也不会读取微信收藏。</p><p class="compact-note" style="margin-top:10px">只有主动查询 DOI 时才会连接 Crossref；个人笔记和复习记录不会上传到 GitHub 仓库。</p></section><section class="settings-group"><h3>放到手机桌面</h3><p class="compact-note">可在支持的系统浏览器中使用“添加到主屏幕”。微信内通常需要先选择“在浏览器打开”。离线时可使用已经缓存的页面和本机记录，DOI 查询需要网络。</p></section><div class="meta" style="text-align:center">研粒 · 让发现慢慢生长</div>`);
+  openModal('按自己的节奏',`<section class="settings-group"><h3>阅读偏好</h3><div class="two-fields"><div class="field"><label for="setting-goal">每轮发现卡片</label><select id="setting-goal"><option value="3" ${s.settings.dailyGoal===3?'selected':''}>3 张，轻轻开始</option><option value="5" ${s.settings.dailyGoal===5?'selected':''}>5 张，多读一点</option></select></div><div class="field"><label for="setting-theme">外观</label><select id="setting-theme">${[['system','跟随系统'],['light','浅色'],['dark','深色']].map(([v,t])=>`<option value="${v}" ${s.settings.theme===v?'selected':''}>${t}</option>`).join('')}</select></div></div></section><section class="settings-group"><h3>把积累好好保存</h3><p class="compact-note">目前有 ${s.papers.length} 篇论文、${s.bookmarks.length} 篇收藏、${Object.values(s.notes).filter(n=>n.text?.trim()).length} 条笔记。个人收藏、笔记和复习记录保存在当前设备的这个浏览器；微信与系统浏览器的记录可能各自独立。清理浏览器数据前，请先备份。</p><div class="backup-buttons">${button(`${icon('download')}完整备份`,'backup','primary')}${button('恢复备份','restore')}${button('导出笔记','export-notes')}</div><p class="compact-note" style="margin-top:12px">换手机时：在旧设备导出 JSON，再在新设备导入。恢复会合并已有记录。</p></section><section class="settings-group"><h3>论文与内容说明</h3><p class="compact-note">公共论文注明了原始来源和材料范围，摘要导读与仅有书目信息的卡片会分别标注。新导入的文字保留为材料摘录；你可以编辑成自己的问题与答案。当前版本没有自动 AI 全文解读，也不会读取微信收藏。</p><p class="compact-note" style="margin-top:10px">打开网页或回到前台时会检查公共论文库更新；查询 DOI 时连接 Crossref。个人笔记和复习记录不会上传到 GitHub 仓库。</p></section><section class="settings-group"><h3>放到手机桌面</h3><p class="compact-note">可在支持的系统浏览器中使用“添加到主屏幕”。微信内通常需要先选择“在浏览器打开”。离线时可使用已缓存的页面和本机学习记录；完整公共论文库更新和 DOI 查询需要网络。</p></section><div class="meta" style="text-align:center">研粒 · 让发现慢慢生长</div>`);
 }
 function download(filename,content,type='application/json') {
   const blob=new Blob([content],{type:type+';charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -258,7 +347,11 @@ document.addEventListener('click',event=>{
   try{
     if(a==='nav'){navigate(target.dataset.view);}
     else if(a==='topic'){flushNote();ui.topic=target.dataset.topic;buildDeck();navigate('discover');}
-    else if(a==='next'){if(ui.index<ui.deck.length){ui.index++;render();}}
+    else if(a==='next'){advanceCard();}
+    else if(a==='next-group'){buildDeck();navigate('discover');}
+    else if(a==='restart-catalog'){buildDeck({repeat:true});navigate('discover');}
+    else if(a==='refresh-catalog'){syncCatalog({manual:true});}
+    else if(a==='load-more'){ui.shelfLimit+=20;$('#shelf-results').innerHTML=renderShelfResults();}
     else if(a==='previous'){if(ui.index>0){ui.index--;render();}}
     else if(a==='restart'){ui.index=0;render();}
     else if(a==='read'){openPaper(id);}
@@ -288,12 +381,12 @@ document.addEventListener('click',event=>{
 document.addEventListener('submit',event=>{if(event.target.id==='doi-form')handleDoi(event);else if(event.target.id==='text-form')handleText(event);else if(event.target.id==='edit-form')handleEdit(event);});
 document.addEventListener('input',event=>{
   if(event.target.id==='paper-note'){ui.pendingNote={id:event.target.dataset.paperId,text:event.target.value};const label=$('#note-status');if(label)label.textContent='正在保存…';clearTimeout(ui.noteTimer);ui.noteTimer=setTimeout(flushNote,600);}
-  if(event.target.id==='shelf-search'){ui.search=event.target.value;$('#shelf-results').innerHTML=renderShelfResults();}
+  if(event.target.id==='shelf-search'){ui.search=event.target.value;ui.shelfLimit=20;$('#shelf-results').innerHTML=renderShelfResults();}
 });
 document.addEventListener('change',event=>{
   try{
-    if(event.target.id==='shelf-mode'){ui.shelfMode=event.target.value;$('#shelf-results').innerHTML=renderShelfResults();}
-    if(event.target.id==='shelf-topic'){ui.shelfTopic=event.target.value;$('#shelf-results').innerHTML=renderShelfResults();}
+    if(event.target.id==='shelf-mode'){ui.shelfMode=event.target.value;ui.shelfLimit=20;$('#shelf-results').innerHTML=renderShelfResults();}
+    if(event.target.id==='shelf-topic'){ui.shelfTopic=event.target.value;ui.shelfLimit=20;$('#shelf-results').innerHTML=renderShelfResults();}
     if(event.target.id==='setting-theme'){store.updateSettings({theme:event.target.value});applyTheme();updateStorageWarning();}
     if(event.target.id==='setting-goal'){store.updateSettings({dailyGoal:Number(event.target.value)});buildDeck();render();announce('下一轮卡片数量已更新。');}
     if(event.target.id==='restore-file'){restoreFile(event.target.files?.[0]);}
@@ -301,10 +394,10 @@ document.addEventListener('change',event=>{
 });
 let swipeStart=null;
 document.addEventListener('pointerdown',event=>{if(event.target.closest('[data-swipe]')&&!event.target.closest('button,a,input,textarea'))swipeStart={x:event.clientX,y:event.clientY,id:event.pointerId};});
-document.addEventListener('pointerup',event=>{if(!swipeStart||event.pointerId!==swipeStart.id)return;const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;swipeStart=null;if(ui.view==='discover'&&Math.abs(dx)>70&&Math.abs(dy)<65){if(dx<0&&ui.index<ui.deck.length)ui.index++;else if(dx>0&&ui.index>0)ui.index--;render();}});
+document.addEventListener('pointerup',event=>{if(!swipeStart||event.pointerId!==swipeStart.id)return;const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;swipeStart=null;if(ui.view==='discover'&&Math.abs(dx)>70&&Math.abs(dy)<65){if(dx<0)advanceCard();else if(dx>0&&ui.index>0){ui.index--;render();}}});
 document.addEventListener('pointercancel',()=>{swipeStart=null;});
 document.querySelector('.brand').addEventListener('click',event=>{event.preventDefault();navigate('discover');});
 window.addEventListener('beforeunload',event=>{if(!flushNote()){event.preventDefault();event.returnValue='';}});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushNote();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushNote();else if(document.visibilityState==='visible')syncCatalog();});
 window.addEventListener('storage',event=>{if(event.key==='yanli.v1')announce('另一个标签页更新了记录。刷新此页面后可查看最新内容。',6000);});
-buildDeck();render();
+buildDeck();render();syncCatalog();

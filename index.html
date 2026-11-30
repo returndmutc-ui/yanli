@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=2.0.0">
   <script>try{const s=JSON.parse(localStorage.getItem('yanli.v1'));const t=s?.settings?.theme;document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch{}</script>
 </head>
 <body>
@@ -31,7 +31,7 @@
   <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-shell"><header class="dialog-header"><h2 id="modal-title"></h2><button type="button" class="icon-button" data-action="close-modal" aria-label="关闭窗口">×</button></header><div id="modal-body"></div></div></dialog>
   <input id="restore-file" type="file" accept="application/json,.json" hidden>
   <noscript><div class="no-script">研粒需要启用 JavaScript，才能使用论文卡片、笔记和复习功能。</div></noscript>
-  <script type="module" src="./app.js"></script>
-  <script type="module" src="./pwa.js"></script>
+  <script type="module" src="./app.js?v=2.0.0"></script>
+  <script type="module" src="./pwa.js?v=2.0.0"></script>
 </body>
 </html>
