@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01T00:54:16.285Z",
-  "total": 530,
+  "updatedAt": "2026-12-02T00:32:04.793Z",
+  "total": 560,
   "papers": [
     {
       "id": "seed-munoz-royo-2022",
@@ -26447,6 +26447,1476 @@
       "catalogId": "paper-doi-10-48550-arxiv-2510-22976",
       "addedAt": "2026-12-01T00:54:16.285Z",
       "batchId": "daily-2026-12-01"
+    },
+    {
+      "id": "paper-doi-10-3390-jmse13101987",
+      "title": "采矿羽流粒径与排放高度",
+      "originalTitle": "Assessing the Environmental Impact of Deep-Sea Mining Plumes: A Study on the Influence of Particle Size on Dispersion and Settlement Using CFD and Experiments",
+      "authors": "Xueming Wang, Zekun Chen, Jianxin Xia",
+      "year": 2025,
+      "publicationDate": "2025-10-16",
+      "venue": "Journal of Marine Science and Engineering",
+      "doi": "10.3390/jmse13101987",
+      "url": "https://doi.org/10.3390/jmse13101987",
+      "topics": [
+        "深海羽流"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "西太平洋深海黏土实验用于校准大尺度羽流模型。背景流速和排放高度主要影响扩散距离，尤其是细颗粒；排放速率和浓度还影响持续时间与水平扩散范围。",
+      "limitations": "基于公开摘要归纳；特定海域、粒径分组及模型参数，不可直接外推生态阈值。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.3390/jmse13101987"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Assessing the Environmental Impact of Deep-Sea Mining Plumes: A Study on the Influence of Particle Size on Dispersion and Settlement Using CFD and Experiments",
+          "url": "https://doi.org/10.3390/jmse13101987"
+        }
+      ],
+      "recall": [
+        {
+          "question": "哪些变量主要控制细粒羽流的扩散距离？",
+          "answer": "背景流速与排放高度。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-3390-jmse13101987",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2024-104",
+      "title": "移动源羽流撞击海床",
+      "originalTitle": "The dynamics of impinging plumes from a moving source",
+      "authors": "E. L. Newland, A. W. Woods",
+      "year": 2024,
+      "publicationDate": "2024-02-29",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2024.104",
+      "url": "https://doi.org/10.1017/jfm.2024.104",
+      "topics": [
+        "深海羽流"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "研究移动源产生的含粒羽流撞击底面后的动力学。沉降速度相对羽流竖向速度较小时，颗粒与流体可共同形成重力流；相对沉降速度较大时，颗粒分离并沉积。",
+      "limitations": "基于公开摘要归纳；理想化移动源及研究中的流动条件，非完整采矿车模型。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2024.104"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "The dynamics of impinging plumes from a moving source",
+          "url": "https://doi.org/10.1017/jfm.2024.104"
+        }
+      ],
+      "recall": [
+        {
+          "question": "哪个速度比影响撞击后是否形成含粒重力流？",
+          "answer": "颗粒沉降速度与羽流特征竖向速度之比。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2024-104",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2021-1065",
+      "title": "横流中羽流颗粒何时分离",
+      "originalTitle": "On particle separation from turbulent particle plumes in a cross-flow",
+      "authors": "Cara B. G. James, Nicola Mingotti, Andrew W. Woods",
+      "year": 2021,
+      "publicationDate": "2021-12-14",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2021.1065",
+      "url": "https://doi.org/10.1017/jfm.2021.1065",
+      "topics": [
+        "深海羽流"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "含粒湍流羽流在横流中输运时，颗粒与主体羽流可发生分离。研究用沉降速度和羽流速度之间的竞争描述分离，分离后的颗粒轨迹受横流速度与沉降速度控制。",
+      "limitations": "基于公开摘要归纳；适用于原研究的横流与颗粒条件，不能把分离判据当成通用采矿阈值。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2021.1065"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "On particle separation from turbulent particle plumes in a cross-flow",
+          "url": "https://doi.org/10.1017/jfm.2021.1065"
+        }
+      ],
+      "recall": [
+        {
+          "question": "分离后颗粒轨迹为何随横流变化？",
+          "answer": "横流提供水平输运，颗粒自身沉降提供竖向输运，两者的速度比决定轨迹斜率。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2021-1065",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2021-673",
+      "title": "分层含粒羽流的五种状态",
+      "originalTitle": "On the dynamics of stratified particle-laden plumes",
+      "authors": "Jonathan M. Barnard",
+      "year": 2021,
+      "publicationDate": "2021-08-27",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2021.673",
+      "url": "https://doi.org/10.1017/jfm.2021.673",
+      "topics": [
+        "羽流与射流"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "研究分层环境中含粒羽流的稳态动力学，识别五种流动状态；颗粒引起的不稳定对流速度与颗粒终端沉降速度之比是状态分类的重要量。",
+      "limitations": "基于公开摘要归纳；稳态分类及原研究的理想化分层条件。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2021.673"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "On the dynamics of stratified particle-laden plumes",
+          "url": "https://doi.org/10.1017/jfm.2021.673"
+        }
+      ],
+      "recall": [
+        {
+          "question": "为什么只看源浮力不足以分类含粒羽流？",
+          "answer": "还需比较颗粒诱发对流与沉降的相对强弱。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2021-673",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2019-74",
+      "title": "颗粒再卷吸导致羽流坍塌",
+      "originalTitle": "Collapse of particle-laden buoyant plumes",
+      "authors": "D. D. Apsley, G. F. Lane-Serff",
+      "year": 2019,
+      "publicationDate": "2019-02-28",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2019.74",
+      "url": "https://doi.org/10.1017/jfm.2019.74",
+      "topics": [
+        "羽流与射流"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "在分层环境中，水平侵入层沉降的重颗粒可重新进入上升羽流，降低其净浮力和侵入高度；足够强的颗粒负浮力可能引起羽流坍塌。",
+      "limitations": "基于公开摘要归纳；轴对称简化模型及其参数范围，不能视作普适临界值。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2019.74"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Collapse of particle-laden buoyant plumes",
+          "url": "https://doi.org/10.1017/jfm.2019.74"
+        }
+      ],
+      "recall": [
+        {
+          "question": "什么反馈机制可使原本上升的羽流坍塌？",
+          "answer": "沉降颗粒被再次卷吸，负浮力累积并削弱上升能力。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2019-74",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2020-326",
+      "title": "负浮力多相羽流的湍动能",
+      "originalTitle": "Turbulence statistics in a negatively buoyant multiphase plume",
+      "authors": "Ankur D. Bordoloi, Chris C. K. Lai, Laura Clark, Gerardo V. Carrillo, Evan Variano",
+      "year": 2020,
+      "publicationDate": "2020-06-01",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2020.326",
+      "url": "https://doi.org/10.1017/jfm.2020.326",
+      "topics": [
+        "羽流与射流"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "采用折射率匹配与立体PIV研究颗粒负浮力羽流。颗粒相关的湍动能产生与耗散具有重要作用，同时剪切产生项也不能忽略。",
+      "limitations": "基于公开摘要归纳；特定颗粒雷诺数和实验几何下的湍流统计。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2020.326"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Turbulence statistics in a negatively buoyant multiphase plume",
+          "url": "https://doi.org/10.1017/jfm.2020.326"
+        }
+      ],
+      "recall": [
+        {
+          "question": "负浮力颗粒羽流的湍动能预算可以忽略剪切产生吗？",
+          "answer": "不能；该实验显示剪切产生也具有重要贡献。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2020-326",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-48550-arxiv-2610-17353",
+      "title": "周期激励射流的颗粒聚集",
+      "originalTitle": "Preferential concentration in a periodically forced particle-laden turbulent planar jet",
+      "authors": "Mohammad Ahmad, Pierre Bragança, Christophe Cuvier, Martin Obligado",
+      "year": 2026,
+      "publicationDate": "2026-10-12",
+      "venue": "arXiv（预印本）",
+      "doi": "10.48550/arxiv.2610.17353",
+      "url": "https://arxiv.org/abs/2610.17353",
+      "topics": [
+        "羽流与射流"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "arXiv 作者摘要 · 预印本导读",
+      "readingLevel": "abstract-guide",
+      "summary": "在含粒平面湍流射流中，低频周期激励对平均流动的影响较小，却增强颗粒聚集并使其具有明显相位依赖。",
+      "limitations": "基于公开摘要归纳；预印本；激励频率及颗粒响应条件需回原文核查。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://arxiv.org/abs/2610.17353"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Preferential concentration in a periodically forced particle-laden turbulent planar jet",
+          "url": "https://doi.org/10.48550/arxiv.2610.17353"
+        }
+      ],
+      "recall": [
+        {
+          "question": "周期激励只改变平均流速吗？",
+          "answer": "不是；即使平均流场变化小，颗粒优先聚集仍可能显著改变。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-48550-arxiv-2610-17353",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2025-10919",
+      "title": "主动改变浮力的颗粒沉降",
+      "originalTitle": "Settling of actively buoyant particles",
+      "authors": "Erika S. MacDonald, Nicholas T. Ouellette",
+      "year": 2025,
+      "publicationDate": "2025-12-01",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2025.10919",
+      "url": "https://doi.org/10.1017/jfm.2025.10919",
+      "topics": [
+        "颗粒输运"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "实验研究可改变自身浮力的颗粒在静止流体中的沉降，浮力变化既可能增强也可能抑制沉降，不能只用单一参数概括所有行为。",
+      "limitations": "基于公开摘要归纳；主动浮力颗粒实验，不能直接用于被动泥沙。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2025.10919"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Settling of actively buoyant particles",
+          "url": "https://doi.org/10.1017/jfm.2025.10919"
+        }
+      ],
+      "recall": [
+        {
+          "question": "主动浮力变化一定会减慢沉降吗？",
+          "answer": "不一定，可能增强或抑制，取决于浮力变化及动力学过程。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2025-10919",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2026-12202",
+      "title": "湍流中的絮团聚合破碎与输运",
+      "originalTitle": "Aggregation, breakup and size-dependent transport in a turbulent channel flow with cohesive particles",
+      "authors": "Alexandre Leonelli, Lukas Widmer, Eckart Heinz Meiburg",
+      "year": 2026,
+      "publicationDate": "2026-10-29",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2026.12202",
+      "url": "https://doi.org/10.1017/jfm.2026.12202",
+      "topics": [
+        "颗粒输运"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "颗粒解析DNS显示，总体聚合与破碎平衡不代表局部平衡；不同尺度絮团在壁法向输运方向上表现不同，近壁破碎和跨区输运共同影响粒径分布。",
+      "limitations": "基于公开摘要归纳；黏性颗粒湍流槽道的DNS，不等于海床羽流；已知预印本2604.20028不另计。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2026.12202"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Aggregation, breakup and size-dependent transport in a turbulent channel flow with cohesive particles",
+          "url": "https://doi.org/10.1017/jfm.2026.12202"
+        }
+      ],
+      "recall": [
+        {
+          "question": "为什么不能只用全域聚合—破碎平衡预测局部絮团分布？",
+          "answer": "还需要不同粒径絮团的空间输运项。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2026-12202",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2026-12043",
+      "title": "波浪相位如何改变沉降速度",
+      "originalTitle": "Phase-resolved settling velocity change of inertial particles in surface gravity waves",
+      "authors": "Seungjun Baek, Yong Sung Park, Hyunsun Jeong, Byunguk Kim",
+      "year": 2026,
+      "publicationDate": "2026-09-25",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2026.12043",
+      "url": "https://doi.org/10.1017/jfm.2026.12043",
+      "topics": [
+        "颗粒输运"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "表面重力波使颗粒滑移速度与非线性阻力随相位改变，研究区分终端沉降与尚未达到终端状态的颗粒响应。",
+      "limitations": "基于公开摘要归纳；表面波条件，不代表深海静水或近底湍流。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2026.12043"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Phase-resolved settling velocity change of inertial particles in surface gravity waves",
+          "url": "https://doi.org/10.1017/jfm.2026.12043"
+        }
+      ],
+      "recall": [
+        {
+          "question": "为什么波浪中不能只用固定终端沉降速度？",
+          "answer": "颗粒相对流体的瞬时滑移速度改变阻力，非终端响应还存在相位滞后。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2026-12043",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2026-12195",
+      "title": "旋转角状颗粒的尾流转捩",
+      "originalTitle": "Wake transitions and scaling laws of a streamwise-rotating angular particle in an inertial flow",
+      "authors": "Guodong Gai, Olivier Simonin, Anthony Wachs",
+      "year": 2026,
+      "publicationDate": "2026-10-29",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2026.12195",
+      "url": "https://doi.org/10.1017/jfm.2026.12195",
+      "topics": [
+        "颗粒输运"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "颗粒解析数值模拟研究沿来流方向旋转的非球形颗粒；旋转改变尾流涡结构，颗粒旋转对称性与力的特征频率相关。",
+      "limitations": "基于公开摘要归纳；单颗粒惯性流动，非高浓度多颗粒系统。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2026.12195"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Wake transitions and scaling laws of a streamwise-rotating angular particle in an inertial flow",
+          "url": "https://doi.org/10.1017/jfm.2026.12195"
+        }
+      ],
+      "recall": [
+        {
+          "question": "除雷诺数外，哪类几何属性与颗粒受力频率有关？",
+          "answer": "颗粒的旋转对称性及其旋转运动。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2026-12195",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2026-11330",
+      "title": "絮团穿过密度跃层为何减速",
+      "originalTitle": "Settling of fractal aggregates in fluids of uniform density and across density gradients",
+      "authors": "Zachary Maches, Eckart Heinz Meiburg",
+      "year": 2026,
+      "publicationDate": "2026-03-23",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2026.11330",
+      "url": "https://doi.org/10.1017/jfm.2026.11330",
+      "topics": [
+        "颗粒输运"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "颗粒解析DNS发现均匀流体中的沉降速度随分形维数和Galileo数增大而增加。跨越密度界面时，孔隙携带轻流体，导致短暂减速直至孔隙流体被置换。",
+      "limitations": "基于公开摘要归纳；原文研究的分形球粒聚集体与可混溶密度界面。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2026.11330"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Settling of fractal aggregates in fluids of uniform density and across density gradients",
+          "url": "https://doi.org/10.1017/jfm.2026.11330"
+        }
+      ],
+      "recall": [
+        {
+          "question": "跨密度跃层时絮团短暂减速的原因是什么？",
+          "answer": "絮团孔隙保留上层轻流体，降低有效负浮力，直至扩散与对流完成置换。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2026-11330",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2026-11789",
+      "title": "颗粒沉降前沿的集体加速",
+      "originalTitle": "Rayleigh–Taylor-like effects in the settling of finite-size particle fronts",
+      "authors": "Simone Tandurella, Stefano Musacchio, Guido Boffetta, Marco Edoardo Rosti",
+      "year": 2026,
+      "publicationDate": "2026-07-08",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2026.11789",
+      "url": "https://doi.org/10.1017/jfm.2026.11789",
+      "topics": [
+        "颗粒输运"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "有限尺寸颗粒前沿沉降可产生类似Rayleigh–Taylor不稳定的下沉流动结构，颗粒采样这些下沉流区，使集体沉降速度可能超过静水单颗粒终端速度。",
+      "limitations": "基于公开摘要归纳；有限尺寸颗粒前沿及原模拟条件，非所有浓度均适用。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2026.11789"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Rayleigh–Taylor-like effects in the settling of finite-size particle fronts",
+          "url": "https://doi.org/10.1017/jfm.2026.11789"
+        }
+      ],
+      "recall": [
+        {
+          "question": "为何颗粒群可能比单颗粒静水沉降更快？",
+          "answer": "颗粒与流体耦合产生下沉羽流，颗粒被其携带。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2026-11789",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2026-11257",
+      "title": "连续释放重力流的相互追赶",
+      "originalTitle": "Propagation and interaction of gravity currents induced by successive release of two lock fluids",
+      "authors": "Khem Prasad Bhattarai, Subhas Karan Venayagamoorthy",
+      "year": 2026,
+      "publicationDate": "2026-03-31",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2026.11257",
+      "url": "https://doi.org/10.1017/jfm.2026.11257",
+      "topics": [
+        "颗粒输运"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "高分辨率数值研究两次闸门释放产生的重力流，后续流与先前流相互作用时可发生追赶及加速，流体内部出现剪切不稳定。",
+      "limitations": "基于公开摘要归纳；两次闸门释放的理想化密度流，不是连续采矿排放的直接验证。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2026.11257"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Propagation and interaction of gravity currents induced by successive release of two lock fluids",
+          "url": "https://doi.org/10.1017/jfm.2026.11257"
+        }
+      ],
+      "recall": [
+        {
+          "question": "为什么连续排放不能简单叠加两次独立重力流？",
+          "answer": "后释放的流与先释放的流发生动量交换和流动结构相互作用。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2026-11257",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2026-11503",
+      "title": "稀颗粒悬浮液的精确相干结构",
+      "originalTitle": "Exact coherent structures with dilute particle suspensions",
+      "authors": "Jake Langham, Andrew J. Hogg",
+      "year": 2026,
+      "publicationDate": "2026-05-05",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2026.11503",
+      "url": "https://doi.org/10.1017/jfm.2026.11503",
+      "topics": [
+        "颗粒输运"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "研究剪切流中与对流、扩散及沉降耦合的相干结构，区分被动颗粒和颗粒浓度反馈形成的主动分层；可支持结构的Richardson数上限随沉降速度并非单调变化。",
+      "limitations": "基于公开摘要归纳；稀悬浮液及所研究的相干结构，不等于实际泥沙湍流统计。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2026.11503"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Exact coherent structures with dilute particle suspensions",
+          "url": "https://doi.org/10.1017/jfm.2026.11503"
+        }
+      ],
+      "recall": [
+        {
+          "question": "为什么不能认为沉降速度越大，相干结构就越稳定或越不稳定？",
+          "answer": "沉降与分层、输运和流场反馈共同作用，相关临界量表现为非单调。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2026-11503",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2026-12115",
+      "title": "从粒子轨迹反演分层湍扩散",
+      "originalTitle": "Lagrangian inference of turbulent diffusivity in stratified shear flows",
+      "authors": "Xingyu Zhou, John R. Taylor, Colm-cille P. Caulfield",
+      "year": 2026,
+      "publicationDate": "2026-11-25",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2026.12115",
+      "url": "https://doi.org/10.1017/jfm.2026.12115",
+      "topics": [
+        "分层湍流"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "在Kelvin–Helmholtz与Holmboe不稳定的DNS中，利用拉格朗日粒子及浮力排序坐标诊断不可逆混合，可扩展至常规DNS难直接解析的高Schmidt数示踪剂。",
+      "limitations": "基于公开摘要归纳；理想化分层剪切流DNS，非任意现场数据反演精度保证。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2026.12115"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Lagrangian inference of turbulent diffusivity in stratified shear flows",
+          "url": "https://doi.org/10.1017/jfm.2026.12115"
+        }
+      ],
+      "recall": [
+        {
+          "question": "为何使用浮力排序坐标与拉格朗日粒子？",
+          "answer": "用于区分不可逆混合，并诊断弱分子扩散示踪物的混合。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2026-12115",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2026-12157",
+      "title": "拖曳球体的内波尾迹",
+      "originalTitle": "Investigation of internal wave wakes generated by a towed sphere in stratified flow using planar array measurements",
+      "authors": "Zhechao Yang, YunXiang You, Linxin Lan, Benlong Wang",
+      "year": 2026,
+      "publicationDate": "2026-11-03",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2026.12157",
+      "url": "https://doi.org/10.1017/jfm.2026.12157",
+      "topics": [
+        "分层湍流"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "利用平面电导率阵列测量分层流中拖曳球体产生的内波尾迹，区分不同内波形态，并讨论尾迹脉动及浮力恢复运动与坍缩阶段同心波纹的关系。",
+      "limitations": "基于公开摘要归纳；拖曳球及实验分层，不是实际采矿车近底几何。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2026.12157"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Investigation of internal wave wakes generated by a towed sphere in stratified flow using planar array measurements",
+          "url": "https://doi.org/10.1017/jfm.2026.12157"
+        }
+      ],
+      "recall": [
+        {
+          "question": "分层尾迹坍缩阶段的波纹与什么过程有关？",
+          "answer": "尾迹脉动和分层流体的浮力恢复运动。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2026-12157",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1103-8nm7-pm39",
+      "title": "分层限制竖向弥散尺度",
+      "originalTitle": "Lagrangian Dispersion in Experimental Stratified Turbulence",
+      "authors": "Maëlys Magnier, Costanza Rodda, Clément Savaro, Pierre Augier, Nathanaël Machicoane, Thomas Valran, Samuel Viboud, Nicolas Mordant",
+      "year": 2026,
+      "publicationDate": "2026-08-04",
+      "venue": "Physical Review Letters",
+      "doi": "10.1103/8nm7-pm39",
+      "url": "https://doi.org/10.1103/8nm7-pm39",
+      "topics": [
+        "分层湍流"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "大型分层湍流实验发现，竖向粒子弥散受浮力尺度约束，其量级为竖向速度标准差除以浮力频率；高于浮力频率的速度谱趋向各向同性。",
+      "limitations": "基于公开摘要归纳；高浮力雷诺数、低Froude数实验；预印本2603.05102为同一成果。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1103/8nm7-pm39"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Lagrangian Dispersion in Experimental Stratified Turbulence",
+          "url": "https://doi.org/10.1103/8nm7-pm39"
+        }
+      ],
+      "recall": [
+        {
+          "question": "竖向弥散的特征长度如何估计？",
+          "answer": "用竖向速度标准差除以Brunt–Väisälä浮力频率。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1103-8nm7-pm39",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-48550-arxiv-2611-05282",
+      "title": "分层如何改变拉格朗日不可逆性",
+      "originalTitle": "Lagrangian Irreversibility in Stratified Turbulence",
+      "authors": "Mrinal Jyoti Powdel, Samriddhi Sankar Ray",
+      "year": 2026,
+      "publicationDate": "2026-11-03",
+      "venue": "arXiv（预印本）",
+      "doi": "10.48550/arxiv.2611.05282",
+      "url": "https://arxiv.org/abs/2611.05282",
+      "topics": [
+        "分层湍流"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "arXiv 作者摘要 · 预印本导读",
+      "readingLevel": "abstract-guide",
+      "summary": "数值研究拉格朗日功率统计随分层增强的变化，报告功率方差下降而负偏度增强，说明振幅与时间不可逆性统计可呈不同趋势。",
+      "limitations": "基于公开摘要归纳；预印本；统计关系不等同于已建立的因果机制。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://arxiv.org/abs/2611.05282"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Lagrangian Irreversibility in Stratified Turbulence",
+          "url": "https://doi.org/10.48550/arxiv.2611.05282"
+        }
+      ],
+      "recall": [
+        {
+          "question": "功率波动变弱是否意味着时间不可逆性必然减弱？",
+          "answer": "不必然；研究中的功率方差减小与负偏度增强同时出现。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-48550-arxiv-2611-05282",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1103-vg9c-vmby",
+      "title": "极端升降流加速粒子对弥散",
+      "originalTitle": "Extreme vertical drafts as drivers of Lagrangian dispersion in stably stratified turbulent flows",
+      "authors": "Christian Reartes, Pablo D. Mininni, Raffaele Marino",
+      "year": 2026,
+      "publicationDate": "2026-01-05",
+      "venue": "Physical Review Fluids",
+      "doi": "10.1103/vg9c-vmby",
+      "url": "https://doi.org/10.1103/vg9c-vmby",
+      "topics": [
+        "分层湍流"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "稳定分层湍流中的强上升流和下降流属于间歇事件。模拟分析粒子对间距统计相对经典Richardson标度的偏离，发现极端竖向运动可加速相对弥散。",
+      "limitations": "基于公开摘要归纳；原数值流动参数；预印本2509.12962为同一成果。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1103/vg9c-vmby"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Extreme vertical drafts as drivers of Lagrangian dispersion in stably stratified turbulent flows",
+          "url": "https://doi.org/10.1103/vg9c-vmby"
+        }
+      ],
+      "recall": [
+        {
+          "question": "在稳定分层下，为何仍可能出现快速竖向弥散？",
+          "answer": "间歇性的强竖向流事件可促进粒子对分离。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1103-vg9c-vmby",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1103-physrevfluids-1-052401",
+      "title": "分层约束与小尺度聚集",
+      "originalTitle": "Large-scale confinement and small-scale clustering of floating particles in stratified turbulence",
+      "authors": "A. Sozza, F. De Lillo, S. Musacchio, G. Boffetta",
+      "year": 2016,
+      "publicationDate": "2016-09-06",
+      "venue": "Physical Review Fluids",
+      "doi": "10.1103/physrevfluids.1.052401",
+      "url": "https://doi.org/10.1103/physrevfluids.1.052401",
+      "topics": [
+        "分层湍流"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "Boussinesq模型与DNS显示，浮力颗粒的整体竖向约束主要由分层强度决定，而小尺度分形聚集主要由颗粒响应时间决定。",
+      "limitations": "基于公开摘要归纳；小型浮力颗粒与线性密度剖面；预印本1509.03540不另计。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1103/physrevfluids.1.052401"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Large-scale confinement and small-scale clustering of floating particles in stratified turbulence",
+          "url": "https://doi.org/10.1103/physrevfluids.1.052401"
+        }
+      ],
+      "recall": [
+        {
+          "question": "控制大尺度竖向约束和小尺度聚集的因素分别是什么？",
+          "answer": "前者主要是分层程度，后者主要是颗粒响应时间。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1103-physrevfluids-1-052401",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2026-11743",
+      "title": "线性分层中的下坡重力流",
+      "originalTitle": "Down-slope propagation of a lock-release gravity current in a linearly stratified ambient fluid: shallow-water predictions and comparisons with previously published data",
+      "authors": "M. Ungarish",
+      "year": 2026,
+      "publicationDate": "2026-06-24",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2026.11743",
+      "url": "https://doi.org/10.1017/jfm.2026.11743",
+      "topics": [
+        "分层湍流"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "浅水模型考虑底坡、环境分层及卷吸和阻力作用，计算闸门释放重力流沿坡传播并与已发表数据比较。",
+      "limitations": "基于公开摘要归纳；浅水近似的密度流；颗粒驱动流还需额外验证。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2026.11743"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Down-slope propagation of a lock-release gravity current in a linearly stratified ambient fluid: shallow-water predictions and comparisons with previously published data",
+          "url": "https://doi.org/10.1017/jfm.2026.11743"
+        }
+      ],
+      "recall": [
+        {
+          "question": "下坡重力流模型除坡度外还应考虑什么？",
+          "answer": "环境密度分层、卷吸及阻力。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2026-11743",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-48550-arxiv-2611-07387",
+      "title": "投影分步PINN求解不可压缩流",
+      "originalTitle": "Projection-based segregated, iterative, and multi-stage physics-informed neural network for incompressible Navier-stokes equations",
+      "authors": "Zhenyu Zhang, Zhixiang Ling, Yinghao Huo, Huayong Liu, Yunde Su",
+      "year": 2026,
+      "publicationDate": "2026-11-05",
+      "venue": "arXiv（预印本）",
+      "doi": "10.48550/arxiv.2611.07387",
+      "url": "https://arxiv.org/abs/2611.07387",
+      "topics": [
+        "PINN"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "arXiv 作者摘要 · 预印本导读",
+      "readingLevel": "abstract-guide",
+      "summary": "SIM-PINN借鉴CFD投影法，将线性化动量方程与压力Poisson方程分别交给多阶段网络，再通过内迭代耦合。作者在顶盖驱动腔及Kolmogorov流中测试了收敛与精度。",
+      "limitations": "基于公开摘要归纳；预印本；基准结果不能直接保证复杂三维工程流适用。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://arxiv.org/abs/2611.07387"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Projection-based segregated, iterative, and multi-stage physics-informed neural network for incompressible Navier-stokes equations",
+          "url": "https://doi.org/10.48550/arxiv.2611.07387"
+        }
+      ],
+      "recall": [
+        {
+          "question": "SIM-PINN把不可压缩NS方程分解成哪两类问题？",
+          "answer": "线性化动量方程和压力Poisson方程，通过投影内迭代重新耦合。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-48550-arxiv-2611-07387",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-48550-arxiv-2603-24013",
+      "title": "SIMPLE算法启发的PINN",
+      "originalTitle": "Bridging Computational Fluid Dynamics Algorithm and Physics-Informed Learning: SIMPLE-PINN for Incompressible Navier-Stokes Equations",
+      "authors": "Chang Wei, Yuchen Fan, Chin Chun Ooi, Jian Cheng Wong, Heyang Wang, Pao-Hsiung Chiu",
+      "year": 2026,
+      "publicationDate": "2026-03-25",
+      "venue": "arXiv（预印本）",
+      "doi": "10.48550/arxiv.2603.24013",
+      "url": "https://arxiv.org/abs/2603.24013",
+      "topics": [
+        "PINN"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "arXiv 作者摘要 · 预印本导读",
+      "readingLevel": "abstract-guide",
+      "summary": "将经典SIMPLE的速度、压力校正思想引入损失函数，校正项由动量及连续性残差构造，用以加强速度—压力耦合与训练稳定性。",
+      "limitations": "基于公开摘要归纳；预印本；训练时间与基准表现受具体设置影响。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://arxiv.org/abs/2603.24013"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Bridging Computational Fluid Dynamics Algorithm and Physics-Informed Learning: SIMPLE-PINN for Incompressible Navier-Stokes Equations",
+          "url": "https://doi.org/10.48550/arxiv.2603.24013"
+        }
+      ],
+      "recall": [
+        {
+          "question": "SIMPLE-PINN新增的校正损失来自哪些物理残差？",
+          "answer": "动量方程残差和连续性方程残差。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-48550-arxiv-2603-24013",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-48550-arxiv-2604-05652",
+      "title": "局部网络如何学习全局耦合",
+      "originalTitle": "Multiscale Physics-Informed Neural Network for Complex Fluid Flows with Long-Range Dependencies",
+      "authors": "Prashant Kumar, Rajesh Ranjan",
+      "year": 2026,
+      "publicationDate": "2026-04-07",
+      "venue": "arXiv（预印本）",
+      "doi": "10.48550/arxiv.2604.05652",
+      "url": "https://arxiv.org/abs/2604.05652",
+      "topics": [
+        "PINN"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "arXiv 作者摘要 · 预印本导读",
+      "readingLevel": "abstract-guide",
+      "summary": "DDS-PINN用局部网络与统一全局损失同时处理局部尺度和远距离边界影响。在后向台阶流中，作者报告层流可无数据求解，较高Re湍流案例采用500个监督点。",
+      "limitations": "基于公开摘要归纳；预印本；500点为其Re=10000后向台阶实验设置，不是普适采样标准。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://arxiv.org/abs/2604.05652"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Multiscale Physics-Informed Neural Network for Complex Fluid Flows with Long-Range Dependencies",
+          "url": "https://doi.org/10.48550/arxiv.2604.05652"
+        }
+      ],
+      "recall": [
+        {
+          "question": "为什么域分解还需要统一全局损失？",
+          "answer": "局部子网络要共同满足全域约束，避免丢失长程空间依赖。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-48550-arxiv-2604-05652",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1063-5-0326675",
+      "title": "跨雷诺数的稀疏监督PINN",
+      "originalTitle": "Sparse-supervised hybrid parameterized physics-informed neural networks for incompressible flows across Reynolds numbers",
+      "authors": "A. Jangir, R. Clements, R. Goyal, G. Tabor",
+      "year": 2026,
+      "publicationDate": "2026-08-12",
+      "venue": "Physics of Fluids",
+      "doi": "10.1063/5.0326675",
+      "url": "https://doi.org/10.1063/5.0326675",
+      "topics": [
+        "PINN"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "将Re作为网络输入，低Re以方程和边界条件训练，高Re结合稀疏CFD监督与迁移学习以改善精度；在二维腔流及后向台阶流开展验证。",
+      "limitations": "基于公开摘要归纳；二维基准及有限参数外推；预印本2602.04670为同一成果。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1063/5.0326675"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Sparse-supervised hybrid parameterized physics-informed neural networks for incompressible flows across Reynolds numbers",
+          "url": "https://doi.org/10.1063/5.0326675"
+        }
+      ],
+      "recall": [
+        {
+          "question": "参数化PINN怎样减少每个Re单独训练的需要？",
+          "answer": "把Re显式输入同一个网络，使用物理约束和必要的局部稀疏监督学习一族解。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1063-5-0326675",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-48550-arxiv-2610-32167",
+      "title": "神经基函数求解NS动力学",
+      "originalTitle": "Solving and Learning Navier-Stokes Dynamics with the Neural Basis Method",
+      "authors": "Yuhe Wang, Zhu Wang, Min Wang",
+      "year": 2026,
+      "publicationDate": "2026-10-23",
+      "venue": "arXiv（预印本）",
+      "doi": "10.48550/arxiv.2610.32167",
+      "url": "https://arxiv.org/abs/2610.32167",
+      "topics": [
+        "神经算子"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "arXiv 作者摘要 · 预印本导读",
+      "readingLevel": "abstract-guide",
+      "summary": "方法先构造固定神经基函数，再通过投影求解展开系数；参数学习针对系数而非直接映射所有空间坐标，并讨论基于残差的速度误差估计。",
+      "limitations": "基于公开摘要归纳；预印本；神经基方法属于降阶参数学习，并非标准FNO。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://arxiv.org/abs/2610.32167"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Solving and Learning Navier-Stokes Dynamics with the Neural Basis Method",
+          "url": "https://doi.org/10.48550/arxiv.2610.32167"
+        }
+      ],
+      "recall": [
+        {
+          "question": "神经基方法中参数学习的主要对象是什么？",
+          "answer": "基函数展开系数，而非直接重新学习整个空间速度场。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-48550-arxiv-2610-32167",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-48550-arxiv-2610-07811",
+      "title": "粗粒化后哪些物理约束仍成立",
+      "originalTitle": "Only Linear Constraints Survive Coarse-Graining: Evaluating Physics-Constrained Neural Operators on Stochastically Forced Turbulence",
+      "authors": "Michael Groom, Rafael Oliveira",
+      "year": 2026,
+      "publicationDate": "2026-10-06",
+      "venue": "arXiv（预印本）",
+      "doi": "10.48550/arxiv.2610.07811",
+      "url": "https://arxiv.org/abs/2610.07811",
+      "topics": [
+        "神经算子"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "arXiv 作者摘要 · 预印本导读",
+      "readingLevel": "abstract-guide",
+      "summary": "研究随机强迫二维湍流的物理约束神经算子。线性连续性及全局动量约束可借助投影保持，非线性能量关系受滤波和未解析尺度影响，需要闭合处理。",
+      "limitations": "基于公开摘要归纳；预印本；周期二维受迫湍流结果，不是所有约束的普遍定理。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://arxiv.org/abs/2610.07811"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Only Linear Constraints Survive Coarse-Graining: Evaluating Physics-Constrained Neural Operators on Stochastically Forced Turbulence",
+          "url": "https://doi.org/10.48550/arxiv.2610.07811"
+        }
+      ],
+      "recall": [
+        {
+          "question": "为什么不能直接将细尺度的非线性能量关系施加给粗网格？",
+          "answer": "非线性运算与滤波一般不可交换，未解析尺度会引入额外闭合项。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-48550-arxiv-2610-07811",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-1017-jfm-2026-12056",
+      "title": "二维地球物理湍流的闭合模型",
+      "originalTitle": "Semi-analytical eddy-viscosity and backscattering closures for 2-D geophysical turbulence",
+      "authors": "Yifei Guan, Pedram Hassanzadeh",
+      "year": 2026,
+      "publicationDate": "2026-09-28",
+      "venue": "Journal of Fluid Mechanics",
+      "doi": "10.1017/jfm.2026.12056",
+      "url": "https://doi.org/10.1017/jfm.2026.12056",
+      "topics": [
+        "数据驱动流体"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "期刊原文摘要 · 中文导读",
+      "readingLevel": "abstract-guide",
+      "summary": "提出半解析涡黏性与反散射闭合，利用有限流场快照和能谱信息估计参数，并与集合同化式反演比较，检验LES统计表现。",
+      "limitations": "基于公开摘要归纳；二维地球物理湍流的闭合设置，不直接适用于三维羽流。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://doi.org/10.1017/jfm.2026.12056"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Semi-analytical eddy-viscosity and backscattering closures for 2-D geophysical turbulence",
+          "url": "https://doi.org/10.1017/jfm.2026.12056"
+        }
+      ],
+      "recall": [
+        {
+          "question": "LES为何除了涡黏性耗散还需要关注反散射？",
+          "answer": "未解析尺度与已解析尺度之间也可发生向大尺度的能量回传。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-1017-jfm-2026-12056",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
+    },
+    {
+      "id": "paper-doi-10-48550-arxiv-2606-21538",
+      "title": "湍流物理限制机器学习预测时长",
+      "originalTitle": "Turbulence Physics Governs a Scaling Law for the Machine-Learning Predictability Ceiling in Chaotic Flow",
+      "authors": "Jiashun Guan, Haoyang Hu, Yunxiao Ren, Michael S. Triantafyllou, Dixia Fan",
+      "year": 2026,
+      "publicationDate": "2026-06-19",
+      "venue": "arXiv（预印本）",
+      "doi": "10.48550/arxiv.2606.21538",
+      "url": "https://arxiv.org/abs/2606.21538",
+      "topics": [
+        "数据驱动流体"
+      ],
+      "sourceLevel": "abstract",
+      "sourceLabel": "arXiv 作者摘要 · 预印本导读",
+      "readingLevel": "abstract-guide",
+      "summary": "研究钝体流动数值数据中的混沌预测，结合湍流尺度分析机器学习预测时间上限的变化，强调流动本身的可预测性约束，而非仅依赖网络精度。",
+      "limitations": "基于公开摘要归纳；预印本；标度关系适用于所测试的流动与预测框架。",
+      "evidence": [
+        {
+          "label": "原论文及摘要",
+          "text": "中文速览和回忆题依据原论文公开摘要归纳；方法细节及完整适用范围以原文为准。",
+          "url": "https://arxiv.org/abs/2606.21538"
+        },
+        {
+          "label": "持久标识符 DOI",
+          "text": "Turbulence Physics Governs a Scaling Law for the Machine-Learning Predictability Ceiling in Chaotic Flow",
+          "url": "https://doi.org/10.48550/arxiv.2606.21538"
+        }
+      ],
+      "recall": [
+        {
+          "question": "为何单纯提高网络精度未必无限延长混沌流预测时间？",
+          "answer": "流场自身的混沌误差增长和湍流尺度限制预测视界。",
+          "checkpoints": []
+        }
+      ],
+      "problem": "",
+      "method": "",
+      "result": "",
+      "insight": "",
+      "sourceText": "",
+      "isSeed": true,
+      "createdAt": "2026-12-02T00:32:04.793Z",
+      "updatedAt": "2026-12-02T00:32:04.793Z",
+      "catalogId": "paper-doi-10-48550-arxiv-2606-21538",
+      "addedAt": "2026-12-02T00:32:04.793Z",
+      "batchId": "daily-2026-12-02"
     }
   ]
 }
